@@ -145,6 +145,22 @@
       <p class="nn-early only-en"><strong>Note.</strong> This is an early test version. Looking closely, some small stars have disappeared from the comparison image, and small artefacts may show in their place. The narrowband model will get more training so that the stars stay.</p>
     </section>
 
+    <section class="nn-compare">
+      <h2 data-fi="Horsehead: vain kaksi subia" data-en="Horsehead: just two subframes">Horsehead: vain kaksi subia</h2>
+      <p class="only-fi">Hevosenpääsumu Ha-suotimella, rajaus 1:1 ja sama venytys molemmille. Vasemmalla pelkkä kahden subin pino, oikealla sama pino NeuroNoisen jälkeen.</p>
+      <p class="only-en">The Horsehead Nebula in Ha, 1:1 crop with the same stretch for both. On the left a stack of just two subframes, on the right the same stack after NeuroNoise.</p>
+      <div class="ba" style="--pos: 50%">
+        <img src="images/software/neuronoise-horsehead-ennen.jpg" alt="" width="1600" height="1000" loading="lazy">
+        <img class="ba-after" src="images/software/neuronoise-horsehead-jalkeen.jpg" alt="" width="1600" height="1000" loading="lazy">
+        <span class="ba-tag l" data-fi="2 subia" data-en="2 subframes">2 subia</span>
+        <span class="ba-tag r">NeuroNoise</span>
+        <input type="range" min="0" max="100" value="50" step="0.5" aria-label="Ennen / jälkeen" data-fi-label="Ennen / jälkeen" data-en-label="Before / after">
+        <span class="ba-line" aria-hidden="true"></span>
+      </div>
+      <p class="nn-caption only-fi">Kohina poistuu, ja pään reunojen sekä taustasumun rakenne tulee esiin jo kahdesta subista. Hevosenpää on myös yksi kohteista, joilla malli on opetettu.</p>
+      <p class="nn-caption only-en">The noise is gone, and the structure of the head's edges and the background nebula shows up from just two subframes. The Horsehead is also one of the targets the model was trained on.</p>
+    </section>
+
     <section class="is-status">
       <h2 data-fi="Tila" data-en="Status">Tila</h2>
       <p class="only-fi">NeuroNoise on <strong>testivaiheen alussa</strong>. Malleja opetetaan ja testataan vielä paljon, eikä työkalua jaeta toistaiseksi. Myöhemmin se tulee osaksi Noise Prota PixInsightiin.</p>
