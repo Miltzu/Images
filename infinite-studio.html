@@ -28,7 +28,16 @@
   .is-status strong { color: var(--gold); }
   .is-note { margin-top: 10px; font-size: 0.9rem; color: var(--dim) !important; }
   .is-back { margin-top: clamp(32px, 4vw, 52px); }
-  @media (max-width: 860px) { .is-grid { grid-template-columns: 1fr; } }
+  .is-shot { margin: 0 0 clamp(36px, 5vw, 64px); }
+  .is-shot img { display: block; width: 100%; height: auto; border-radius: var(--r); border: 1px solid var(--line);
+                 box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(87, 208, 224, 0.06); }
+  .is-shot figcaption { margin-top: 12px; font-size: 0.92rem; color: var(--dim); max-width: 75ch; }
+  .is-map { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(28px, 5vw, 72px); align-items: center;
+            margin: clamp(40px, 6vw, 80px) 0 0; }
+  .is-map .is-shot { margin: 0; }
+  .is-map p { max-width: 58ch; color: var(--mute); margin-bottom: 14px; }
+  .is-map h2 { margin: 0 0 12px; font-stretch: 75%; font-weight: 800; font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.1; }
+  @media (max-width: 860px) { .is-grid, .is-map { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -56,38 +65,55 @@
   <header class="page-head" data-banner="5">
     <h1 class="display">Infinite Studio</h1>
     <div>
-      <p class="is-lead only-fi">Kuvaus- ja ohjausohjelma observatoriolle.</p>
-      <p class="is-lead only-en">A capture and control application for the observatory – everything in one window.</p>
+      <p class="is-lead only-fi">Koko kuvausyö yhdestä ikkunasta: kamerat, jalusta, kupoli ja taivaskartta samassa ohjelmassa.</p>
+      <p class="is-lead only-en">The whole imaging night from one window: cameras, mount, dome and sky map in one application.</p>
       <p><span class="status" data-fi="Testissä · 1.x BETA" data-en="In testing · 1.x BETA">Testissä · 1.x BETA</span></p>
     </div>
   </header>
   <div class="page-body">
+    <figure class="is-shot">
+      <picture>
+        <source type="image/webp" srcset="images/infinite-studio/taivas-olympos-900.webp 900w, images/infinite-studio/taivas-olympos.webp 1380w" sizes="(max-width: 1480px) 100vw, 1380px">
+        <img src="images/infinite-studio/taivas-olympos.jpg" srcset="images/infinite-studio/taivas-olympos-900.jpg 900w, images/infinite-studio/taivas-olympos.jpg 1380w" sizes="(max-width: 1480px) 100vw, 1380px"
+             width="1380" height="776" alt="Infinite Studion taivaskartta Olympoksen yllä: tähdikuviot, syvän taivaan kohteet ja valittuna Andromedan galaksi M 31">
+      </picture>
+      <figcaption class="only-fi">Taivaskartta Olympoksen yllä, reunoilla horisonttipanoraaman puut ja kupoli. Valittuna Andromedan galaksi M 31; punainen tähtäin näyttää, mihin kaukoputki osoittaa.</figcaption>
+      <figcaption class="only-en">The sky map above Olympos, with the horizon panorama's trees and dome at the edges. The Andromeda Galaxy M 31 is selected; the red crosshair shows where the telescope points.</figcaption>
+    </figure>
     <div class="is-grid">
       <div class="is-text">
         <div class="only-fi">
           <p>Infinite Studio on oma Windows-ohjelmani astrokuvaukseen ja kaukoputken ohjaukseen. Kamerat, jalusta, kupoli, tarkennus, ohjaus ja kuvaussarjat toimivat samasta ikkunasta niin kotipihalla kuin etäobservatoriossa.</p>
           <h2>Miksi oma ohjelmisto?</h2>
-          <p>Idea oli simppeli. Yksi nopea ja turvallinen ohjelma kaikkeen tähtikuvaukseen liittyvään.</p>
+          <p>Halusin yhden ohjelman, joka hoitaa koko kuvausyön: nopean, selkeän ja ennen kaikkea turvallisen.</p>
           <p>Nykyiset ohjelmat ovat monilta osin erinomaisia, mutta mielestäni myös osittain puutteellisia ja vanhentuneita. Joissakin jopa päivitykset ovat maksullisia. Kuvausaikaa ei pitäisi tuhlata ohjelmien välillä vaihtamiseen tai hitaaseen kohteiden etsimiseen.</p>
           <p>Infinite Studion tavoite on selkeä: Maksimoida kuvausaika ja tarjota nopea, luotettava kohdehaku laajalla kohdekirjastolla. Mukana ovat myös helppokäyttötila ja mittauksiin tarkoitettu Astrometria-osio. Molemmat on jo testattu toimiviksi.</p>
-          <p>Tavoite on, että koko kuvausyö hoituu yhdellä ohjelmalla alusta loppuun helposti. Ohjelmassa on myös törmäyksenesto, joka ennakoi vaaravyöhykkeet ja pysäyttää kaiken liikkeen ajoissa. Seuraava isompi askel on 3D-näkymä, jossa kaukoputken liikkeet kupolin sisällä näkyvät reaaliajassa.</p>
-          <p>Kuvauskalenteri taas kokoaa projektien edistymisen ja aiemmat kuvausyöt yhteen paikkaan.</p>
+          <p>Tavoite on, että koko kuvausyö hoituu yhdellä ohjelmalla alusta loppuun helposti. Seuraava isompi askel on 3D-näkymä, jossa kaukoputken liikkeet kupolin sisällä näkyvät reaaliajassa.</p>
+          <h2>Turvallisuus ensin</h2>
+          <p>Etäobservatoriossa kukaan ei ole vieressä painamassa hätäseis-nappia, joten turvallisuus on rakennettu ohjelman ytimeen. Ennakoiva pysäytys valvoo jalustaa ja muita liikkuvia laitteita: ohjelma tunnistaa vaaravyöhykkeet etukäteen ja pysäyttää liikkeen ajoissa, ennen kuin kaukoputki ajautuu vaaralliseen asentoon.</p>
+          <p>Laitteet eivät myöskään käynnisty koskaan yllättäen, ja STOP pysäyttää kaiken – jalustan, kupolin ja tarkentimen – yhdellä painalluksella.</p>
+          <p>Kuvauskalenteri kokoaa projektien edistymisen ja aiemmat kuvausyöt yhteen paikkaan, ja vuosiyhteenveto kertoo, paljonko valotusta kertyi kohteittain ja suotimittain.</p>
           <p>Ohjelma kehittyy observatorion ja sen käyttäjien mukana, joten jäsenten kehitysideat ovat tervetulleita.</p>
         </div>
         <div class="only-en">
           <p>Infinite Studio is my own Windows application for astrophotography and telescope control. Cameras, mount, dome, focusing, guiding and imaging runs all work from the same window, in the backyard or at the remote observatory.</p>
           <h2>Why my own software?</h2>
-          <p>I wanted one application that runs the whole imaging night. Existing programs are excellent in many ways, but I find them partly lacking and dated, and some charge for their updates.</p>
+          <p>I wanted one application that runs the whole imaging night: fast, clear and above all safe.</p>
+          <p>Existing programs are excellent in many ways, but I find them partly lacking and dated, and some charge for their updates.</p>
           <p>Imaging time should not go to switching between programs or hunting for targets. In some programs the search is really slow, if the target is found at all.</p>
           <p>So the purpose of Infinite Studio is simple: as much imaging time as possible and targets – planets included – found fast. It also has an easy mode and an Astrometry section for measurements, and both have already been tested to work.</p>
-          <p>The goal is that one application runs the whole imaging night easily from start to finish. The application also has collision protection that anticipates the danger zones and stops all movement in time. The next bigger step is a 3D view that shows the telescope moving inside the dome in real time.</p>
-          <p>An imaging calendar will also gather project progress and earlier imaging nights in one place.</p>
+          <p>The goal is that one application runs the whole imaging night easily from start to finish. The next bigger step is a 3D view that shows the telescope moving inside the dome in real time.</p>
+          <h2>Safety first</h2>
+          <p>At a remote observatory nobody is standing next to the emergency stop, so safety is built into the core of the application. A predictive stop watches the mount and the other moving devices: the application recognises the danger zones in advance and stops the movement in time, before the telescope drifts into a dangerous position.</p>
+          <p>The devices also never start moving unexpectedly, and STOP halts everything – mount, dome and focuser – with one press.</p>
+          <p>The imaging calendar gathers project progress and earlier imaging nights in one place, and the yearly summary shows how much exposure was collected per target and per filter.</p>
           <p>The application grows with the observatory and its users, so ideas from members are welcome.</p>
         </div>
       </div>
       <aside class="is-panel">
         <h2 data-fi="Mitä se tekee nyt" data-en="What it does now">Mitä se tekee nyt</h2>
         <ul class="sw-features only-fi">
+          <li>Taivaskartta horisonttipanoraamoilla, haku ja GoTo suoraan kartalta</li>
           <li>Kamerat: ZWO, QHY ja Nikon-järjestelmäkamerat, live-näkymä ja kuvaus</li>
           <li>Valvontakamerat, esim. allsky-kamera</li>
           <li>Nopea kohdehaku, myös planeetat</li>
@@ -96,6 +122,9 @@
           <li>Sekvensseri kuvaussarjoille, suodinkohtaiset tarkennussiirrot ja flatit</li>
           <li>Jalusta: Celestron CPC ja Paramount MyT (TheSkyX), ASCOM</li>
           <li>ScopeDome-kupoli seuraa kaukoputkea</li>
+          <li>PHD2-ohjaus ohjelman sisältä</li>
+          <li>Kuvauskalenteri ja vuosiyhteenveto</li>
+          <li>Flat-paneelin ohjaus (ASCOM, Alnitak)</li>
           <li>Helppokäyttötila: kuvausilta käyntiin kohdeavustajasta</li>
           <li>Astrometria: valmiiden kuvien merkintä ja magnitudimittari</li>
           <li>Ohjaus myös puhelimen selaimesta</li>
@@ -103,6 +132,7 @@
           <li>Tumma käyttöliittymä ja punainen yötila</li>
         </ul>
         <ul class="sw-features only-en">
+          <li>Sky map with horizon panoramas, search and GoTo straight from the map</li>
           <li>Cameras: ZWO, QHY and Nikon DSLRs, live view and capture</li>
           <li>Monitoring cameras, e.g. an all-sky camera</li>
           <li>Fast target search, planets included</li>
@@ -111,6 +141,9 @@
           <li>Sequencer for imaging runs, per-filter focus offsets and flats</li>
           <li>Mounts: Celestron CPC and Paramount MyT (TheSkyX), ASCOM</li>
           <li>ScopeDome dome follows the telescope</li>
+          <li>PHD2 guiding from inside the application</li>
+          <li>Imaging calendar and yearly summary</li>
+          <li>Flat panel control (ASCOM, Alnitak)</li>
           <li>Easy mode: start the night from the target assistant</li>
           <li>Astrometry: annotating finished images and a magnitude meter</li>
           <li>Control from a phone browser too</li>
@@ -119,29 +152,51 @@
         </ul>
         <h2 data-fi="Tulossa" data-en="Coming next">Tulossa</h2>
         <ul class="sw-features is-soon only-fi">
-          <li>PHD2-ohjaus suoraan ohjelmasta</li>
           <li>3D-näkymä kaukoputkesta kupolin sisällä ja vaaravyöhykkeet käännöille</li>
-          <li>Kuvauskalenteri, joka näyttää projektien edistymisen</li>
-          <li>Flat-paneelin ohjaus, jos observatorioon tulee flat-paneeli</li>
+          <li>Ensimmäiset kuvausyöt etäobservatoriossa pelkällä Infinite Studiolla</li>
         </ul>
         <ul class="sw-features is-soon only-en">
-          <li>PHD2 guiding started from the application</li>
           <li>3D view of the telescope inside the dome, with danger zones for slews</li>
-          <li>Imaging calendar showing project progress</li>
-          <li>Flat panel control, if the observatory gets a flat panel</li>
+          <li>The first imaging nights at the remote observatory with Infinite Studio alone</li>
         </ul>
       </aside>
     </div>
+
+    <section class="is-map">
+      <div>
+        <div class="only-fi">
+          <h2>Taivaskartta</h2>
+          <p>Taivaskartta näyttää taivaan juuri siitä paikasta, jossa kuvataan. Olympoksen kolme horisonttipanoraamaa (ScopeDome, Iglu ja Havaintotasanne) piirtyvät kartan reunoille, joten näkee heti, nouseeko kohde puiden ja kupolien yli.</p>
+          <p>Kohteen voi hakea nimellä tai luettelonumerolla (Messier, NGC, IC, Caldwell, LBN, Sh2), planeetat ja komeetat mukaan lukien, tai klikata suoraan kartalta. Yhdellä painalluksella kaukoputki kääntyy kohteeseen, ja plate solve keskittää sen kuvaan.</p>
+          <p>Kartalla näkyvät myös kaukoputken suunta, kameran kuva-ala ja mosaiikin paneelit. Sama kartta toimii puhelimen selaimessa.</p>
+        </div>
+        <div class="only-en">
+          <h2>Sky map</h2>
+          <p>The sky map shows the sky from exactly where you are imaging. Olympos' three horizon panoramas (ScopeDome, Iglu and the observing terrace) are drawn around the map, so you see at once whether a target rises above the trees and domes.</p>
+          <p>Search by name or catalogue number (Messier, NGC, IC, Caldwell, LBN, Sh2), planets and comets included, or click straight on the map. One press slews the telescope to the target, and plate solving centres it in the frame.</p>
+          <p>The map also shows where the telescope points, the camera's field and the panels of a mosaic. The same map works in a phone browser.</p>
+        </div>
+      </div>
+      <figure class="is-shot">
+        <picture>
+          <source type="image/webp" srcset="images/infinite-studio/taivaskartta-kohde-900.webp 900w, images/infinite-studio/taivaskartta-kohde.webp 1600w" sizes="(max-width: 860px) 100vw, 55vw">
+          <img src="images/infinite-studio/taivaskartta-kohde.jpg" srcset="images/infinite-studio/taivaskartta-kohde-900.jpg 900w, images/infinite-studio/taivaskartta-kohde.jpg 1600w" sizes="(max-width: 860px) 100vw, 55vw"
+               width="1600" height="960" loading="lazy" alt="Haku vie kartan Andromedan galaksiin; vieressä kohteen tiedot ja GoTo-painike">
+        </picture>
+        <figcaption class="only-fi">Haku vie suoraan kohteeseen: kartta tarkentuu, ja tiedot ja GoTo ovat vieressä.</figcaption>
+        <figcaption class="only-en">Search takes you straight to the target: the map zooms in, with the details and GoTo beside it.</figcaption>
+      </figure>
+    </section>
 
     <section class="is-status">
       <h2 data-fi="Tila ja saatavuus" data-en="Status and availability">Tila ja saatavuus</h2>
       <div class="only-fi">
         <p>Infinite Studio on ollut jo jonkin aikaa testikäytössä* Olympos ry:n etäobservatoriossa. Viimeisin testi oli laitteiden yhteystesti, ja se meni läpi 100-prosenttisesti. Ensimmäinen julkinen versio on <strong>1.x BETA</strong>, ja se on tarkoitettu ensin Olympos ry:n etäobservatorion käyttöön. Jäsenet saavat sen observatorion koneelta tai suoraan minulta, ja päivitykset tulevat ohjelman kautta.</p>
-        <p class="is-note">* Etäobservatoriossa ohjelmaa ei ole vielä testattu varsinaisessa kuvauskäytössä. Se on seuraava vaihe. Itse olen kuvannut pelkästään tällä ohjelmalla noin 2–3 viikon ajan.</p>
+        <p class="is-note">* Etäobservatoriossa ohjelmaa ei ole vielä testattu varsinaisessa kuvauskäytössä. Se on seuraava vaihe.</p>
       </div>
       <div class="only-en">
         <p>Infinite Studio has already been in test use* at the Olympos ry remote observatory for some time. The latest test was a connection test for all the devices, and it passed 100%. The first public version is <strong>1.x BETA</strong>, and it is first meant for the remote observatory of Olympos ry. Members get it from the observatory computer or directly from me, and updates arrive through the application itself. It is not a commercial product.</p>
-        <p class="is-note">* At the remote observatory it has not yet been tested in actual imaging use. That is the next step. I have been imaging with this application alone for about 2–3 weeks myself.</p>
+        <p class="is-note">* At the remote observatory it has not yet been tested in actual imaging use. That is the next step.</p>
       </div>
     </section>
 

@@ -177,6 +177,7 @@
       "status": "testissä",
       "version": "1.x BETA",
       "features": [
+        { "fi": "Taivaskartta horisonttipanoraamoilla, haku ja GoTo kartalta", "en": "Sky map with horizon panoramas, search and GoTo from the map" },
         {
           "fi": "Plate solve ja GoTo + keskitys",
           "en": "Plate solving and GoTo + centring"
@@ -194,6 +195,7 @@
           "en": "Control from a phone browser too"
         }
       ],
+      "image": "images/infinite-studio/taivas-olympos-900.jpg",
       "link": "infinite-studio.html",
       "link_label": {
         "fi": "Lue lisää",
