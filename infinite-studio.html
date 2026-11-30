@@ -37,7 +37,44 @@
   .is-map .is-shot { margin: 0; }
   .is-map p { max-width: 58ch; color: var(--mute); margin-bottom: 14px; }
   .is-map h2 { margin: 0 0 12px; font-stretch: 75%; font-weight: 800; font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.1; }
+  .is-plan { margin-top: clamp(48px, 7vw, 96px); }
+  .is-plan h2 { margin: 0 0 8px; font-stretch: 75%; font-weight: 800; font-size: clamp(1.4rem, 2.4vw, 2rem); }
+  .is-plan div > p { color: var(--mute); max-width: 70ch; margin-bottom: 22px; }
+  .is-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .is-step { --c: var(--oxy); --c-soft: rgba(87, 208, 224, 0.16);
+             position: relative; overflow: hidden; isolation: isolate; padding: 26px 22px 64px; border-radius: var(--r);
+             border: 1px solid var(--line);
+             background: radial-gradient(120% 70% at 0% 0%, var(--c-soft), transparent 60%),
+                         linear-gradient(165deg, rgba(21, 33, 69, 0.92), rgba(8, 13, 30, 0.94));
+             box-shadow: 0 26px 60px -34px rgba(0, 0, 0, 0.9);
+             transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease); }
+  .is-step::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+                     background: linear-gradient(90deg, var(--c), transparent 85%); }
+  .is-step:hover { transform: translateY(-4px); border-color: var(--line-2);
+                   box-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.95), 0 0 0 1px var(--c-soft); }
+  .is-num { position: absolute; right: 12px; bottom: -14px; z-index: -1; font-weight: 900; font-stretch: 62%; line-height: 1;
+            font-size: clamp(5.5rem, 8vw, 7.5rem); color: transparent; -webkit-text-stroke: 1.5px var(--c); opacity: 0.22;
+            pointer-events: none; }
+  .is-step.is-now { --c: var(--gold); --c-soft: rgba(245, 185, 74, 0.2); border-color: rgba(245, 185, 74, 0.55);
+                    box-shadow: 0 0 0 1px rgba(245, 185, 74, 0.2), 0 28px 70px -30px rgba(245, 185, 74, 0.5); }
+  .is-step.is-now .is-num { opacity: 0.34; }
+  .is-step.is-later { --c: #9aa8ff; --c-soft: rgba(154, 168, 255, 0.12); border-style: dashed; }
+  .is-when { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; line-height: 1.3; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em;
+             text-transform: uppercase; color: var(--c); margin-bottom: 10px; padding: 4px 10px; border-radius: 999px;
+             background: var(--c-soft); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
+  .is-now .is-when::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--gold);
+                             box-shadow: 0 0 0 0 rgba(245, 185, 74, 0.7); animation: is-pulse 2s infinite; }
+  @keyframes is-pulse { 70% { box-shadow: 0 0 0 9px rgba(245, 185, 74, 0); } 100% { box-shadow: 0 0 0 0 rgba(245, 185, 74, 0); } }
+  @media (prefers-reduced-motion: reduce) { .is-now .is-when::before { animation: none; } .is-step, .is-step:hover { transition: none; transform: none; } }
+  .is-step h3 { margin: 0 0 14px; font-stretch: 75%; font-weight: 800; font-size: 1.35rem; line-height: 1.12; color: var(--text); }
+  .is-step ul { margin: 0; padding: 14px 0 0 18px; border-top: 1px solid var(--line); color: var(--mute); font-size: 0.95rem; list-style: disc; }
+  .is-step li::marker { color: var(--c); }
+  .is-step li { margin-bottom: 8px; }
+  .is-step li:last-child { margin-bottom: 0; }
+  .is-plan .is-note { margin-top: 16px; }
+  @media (max-width: 1100px) { .is-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 860px) { .is-grid, .is-map { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .is-steps { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -186,6 +223,109 @@
         <figcaption class="only-fi">Haku vie suoraan kohteeseen: kartta tarkentuu, ja tiedot ja GoTo ovat vieressä.</figcaption>
         <figcaption class="only-en">Search takes you straight to the target: the map zooms in, with the details and GoTo beside it.</figcaption>
       </figure>
+    </section>
+
+    <section class="is-plan">
+      <div class="only-fi">
+        <h2>Suunnitelma</h2>
+        <p>Infinite Studio otetaan käyttöön vaiheittain: ensin oma kuvauskäyttö etäobservatoriossa, sitten muidenkin käyttöön ja lopuksi kehitys jatkuu.</p>
+        <ol class="is-steps">
+          <li class="is-step is-now">
+            <span class="is-num" aria-hidden="true">01</span>
+            <span class="is-when">Vaihe 1 · nyt – 2026 loppuun</span>
+            <h3>Kuvauskäyttöön ScopeDomessa</h3>
+            <ul>
+              <li>Ensimmäiset oikeat kuvausyöt etäobservatoriossa pelkällä Infinite Studiolla</li>
+              <li>Turvallisuuden varmistus oikeilla laitteilla: STOP, ennakoiva pysäytys ja kupolin seuranta</li>
+              <li>Mittaukset observatoriolla, jotta 3D-malli ja vaaravyöhykkeet vastaavat todellisuutta</li>
+              <li>Havaitut viat korjataan ja julkaistaan vakaa versio</li>
+            </ul>
+          </li>
+          <li class="is-step">
+            <span class="is-num" aria-hidden="true">02</span>
+            <span class="is-when">Vaihe 2 · alkuvuosi 2027</span>
+            <h3>Esittely ja käyttö muillekin</h3>
+            <ul>
+              <li>Lyhyt demo ja esittely jäsenille</li>
+              <li>Mahdollisuus käyttää ohjelmaa observatoriolla halutessaan</li>
+              <li>Testaus muilla putkilla ja laitteilla, mm. älyteleskoopeilla</li>
+              <li>Palautekanava jäsenille</li>
+              <li>Kotipihakäyttö: ohjelma myös jäsenten omille koneille ja laitteille (vain Olympos ry:n jäsenille)</li>
+            </ul>
+          </li>
+          <li class="is-step">
+            <span class="is-num" aria-hidden="true">03</span>
+            <span class="is-when">Vaihe 3 · 2027</span>
+            <h3>Kehitys jatkuu</h3>
+            <ul>
+              <li>Uusia ominaisuuksia käyttäjien toiveiden mukaan</li>
+              <li>3D-mallien viimeistely: ScopeDome ja AZT-8-torni</li>
+              <li>Kohti valvomatonta kuvausyötä: sääseuranta ja automaattinen lopetus, jos sää huononee</li>
+              <li>Kesän valoisat yöt kehitystyölle, testaus syksyn ensimmäisinä pimeinä öinä</li>
+            </ul>
+          </li>
+          <li class="is-step is-later">
+            <span class="is-num" aria-hidden="true">→</span>
+            <span class="is-when">Jatkossa · suunnitelma</span>
+            <h3>AZT-8-putken ohjaus</h3>
+            <ul>
+              <li>Tarkoitus on ohjata jossain vaiheessa myös Olympoksen AZT-8-putkea Infinite Studiolla</li>
+              <li>Toteutus ja aikataulu varmistetaan myöhemmin</li>
+            </ul>
+          </li>
+        </ol>
+        <p class="is-note">Suunnitelmat ja aikataulut voivat vielä muuttua.</p>
+      </div>
+      <div class="only-en">
+        <h2>Roadmap</h2>
+        <p>Infinite Studio is taken into use in stages: first my own imaging at the remote observatory, then use by others, and development continues after that.</p>
+        <ol class="is-steps">
+          <li class="is-step is-now">
+            <span class="is-num" aria-hidden="true">01</span>
+            <span class="is-when">Stage 1 · now – end of 2026</span>
+            <h3>Imaging in the ScopeDome</h3>
+            <ul>
+              <li>The first real imaging nights at the remote observatory with Infinite Studio alone</li>
+              <li>Safety verified with the real equipment: STOP, predictive stop and dome following</li>
+              <li>Measurements at the observatory, so the 3D model and danger zones match reality</li>
+              <li>Fixes for what is found, then a stable release</li>
+            </ul>
+          </li>
+          <li class="is-step">
+            <span class="is-num" aria-hidden="true">02</span>
+            <span class="is-when">Stage 2 · early 2027</span>
+            <h3>Demo and use by others</h3>
+            <ul>
+              <li>A short demo and presentation for members</li>
+              <li>Members can use the application at the observatory if they wish</li>
+              <li>Testing with other telescopes and devices, including smart telescopes</li>
+              <li>A feedback channel for members</li>
+              <li>Backyard use: the application also on members' own computers and equipment (Olympos ry members only)</li>
+            </ul>
+          </li>
+          <li class="is-step">
+            <span class="is-num" aria-hidden="true">03</span>
+            <span class="is-when">Stage 3 · 2027</span>
+            <h3>Development continues</h3>
+            <ul>
+              <li>New features based on users' wishes</li>
+              <li>Finishing the 3D models: ScopeDome and the AZT-8 tower</li>
+              <li>Towards unattended imaging nights: weather monitoring and an automatic stop if the weather turns bad</li>
+              <li>Summer's light nights for development, testing on the first dark nights of autumn</li>
+            </ul>
+          </li>
+          <li class="is-step is-later">
+            <span class="is-num" aria-hidden="true">→</span>
+            <span class="is-when">Later · planned</span>
+            <h3>Controlling the AZT-8</h3>
+            <ul>
+              <li>The aim is to control Olympos' AZT-8 telescope with Infinite Studio at some point</li>
+              <li>The implementation and timetable will be confirmed later</li>
+            </ul>
+          </li>
+        </ol>
+        <p class="is-note">Plans and timetables may still change.</p>
+      </div>
     </section>
 
     <section class="is-status">
