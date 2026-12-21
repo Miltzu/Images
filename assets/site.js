@@ -8,6 +8,7 @@
      images.json      galleria
      projects.json    kuvausprojektit
      processing.json  ennen/jälkeen-vertailut
+     blog.json        blogikirjoitukset
    ========================================================================== */
 (() => {
   "use strict";
@@ -98,6 +99,7 @@
     imgEl.src = thumbPath(file);
   }
   function setLargeSrc(imgEl, file) {
+    if (!/^images\/[^/]+$/.test(file)) { imgEl.src = file; return; }
     imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = file; };
     imgEl.src = largePath(file);
   }
@@ -143,6 +145,8 @@
     if (m > 0) return s ? `${m} min ${s} s` : `${m} min`;
     return `${s} s`;
   }
+  // projects.json: "16-11-2026" -> "16.11.2026"
+  const formatDate = (v) => String(v || "").replace(/^(\d{1,2})-(\d{1,2})-(\d{4})$/, "$1.$2.$3");
   const formatMinutes = (min) => formatSeconds(min * 60);
 
   function pctText(done, goal) {
@@ -289,9 +293,11 @@
     if (!channels.length) return "";
     const totalDone = channels.reduce((a, c) => a + Math.max(0, c.done_min || 0), 0);
     const totalGoal = channels.reduce((a, c) => a + c.goal_min, 0);
+    const single = channels.length === 1;
     const rows = channels.map(c => {
       const done = Math.max(0, c.done_min || 0);
       const pct = Math.min(100, (done / c.goal_min) * 100);
+      if (single) return `<div class="bar" role="progressbar" aria-label="${t("Integraatio", "Integration")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct.toFixed(2)}%"${done > 0 ? ' class="has"' : ""}></i></div>`;
       return `
         <div class="bar-row">
           <span class="filter-chip" data-filter="${esc(filterKey(c.filter))}">${esc(c.filter || "")}</span>
@@ -331,6 +337,10 @@
     }
     return imagesPromise;
   }
+  // Kuvasuhteet (leveys / korkeus) valmiiksi, jotta galleria ei hypi latautuessaan.
+  // make_thumbs.py kirjoittaa tiedoston; ilman sitä suhde luetaan kuvasta.
+  const loadRatios = () => fetch("images/thumbs/sizes.json").then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+
   let projectsPromise = null;
   function loadProjects() {
     if (!projectsPromise) {
@@ -428,7 +438,8 @@
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function addTilt(cell, card, max) {
+  function addTilt(cell, card, max, flagEl) {
+    const flag = flagEl || cell;
     if (!finePointer || reduceMotion) return;
     const limit = max || 7;
     let raf = 0;
@@ -442,11 +453,11 @@
         card.style.setProperty("--gx", (px * 100).toFixed(1) + "%");
         card.style.setProperty("--gy", (py * 100).toFixed(1) + "%");
       });
-      cell.classList.add("tilting");
+      flag.classList.add("tilting");
     });
     cell.addEventListener("pointerleave", () => {
       cancelAnimationFrame(raf);
-      cell.classList.remove("tilting");
+      flag.classList.remove("tilting");
       card.style.setProperty("--rx", "0deg");
       card.style.setProperty("--ry", "0deg");
     });
@@ -460,7 +471,8 @@
   function initHero(list) {
     const hero = $("#hero");
     if (!hero) return;
-    let idx = list.findIndex(d => d.featured);
+    let idx = -1;
+    list.forEach((d, i) => { if (d.featured) idx = i; }); // uusin "featured" voittaa
     if (idx < 0) idx = list.length - 1;
     if (idx < 0) { hero.classList.add("empty"); return; }
     const d = list[idx];
@@ -506,7 +518,6 @@
     const grid = $("#gallery");
     if (!grid) return;
     const filters = $("#filters");
-    const countEl = $("#galleryCount");
     let active = "all";
 
     const matches = (d, key) => key === "all" || d.category === key || (key === "narrowband" && d.isNarrowband);
@@ -520,10 +531,46 @@
         }).join("");
     }
 
+    // Jakaa kuvat riveihin: jokainen rivi täyttää leveyden, kuvat säilyttävät
+    // kuvasuhteensa ja rivien korkeudet pysyvät lähellä tavoitetta.
+    let cells = [];
+    const ratioOf = (d) => d.ratio || 1.5;
+    function layoutRows() {
+      const W = grid.clientWidth;
+      if (!W || !cells.length) return;
+      if (window.innerWidth <= 720) {
+        cells.forEach(c => { c.el.style.width = ""; c.el.style.setProperty("--ar", ratioOf(c.d)); });
+        return;
+      }
+      const gap = 20, target = Math.min(480, Math.max(260, W * 0.31)), n = cells.length;
+      const rowH = (i, j) => {
+        let sum = 0;
+        for (let k = i; k < j; k++) sum += ratioOf(cells[k].d);
+        return (W - gap * (j - i - 1)) / sum;
+      };
+      const best = [0], from = [0];
+      for (let j = 1; j <= n; j++) {
+        best[j] = Infinity;
+        for (let i = Math.max(0, j - 5); i < j; i++) {
+          const h = rowH(i, j), cost = best[i] + Math.pow(Math.log(h / target), 2) + 0.0001;
+          if (cost < best[j]) { best[j] = cost; from[j] = i; }
+        }
+      }
+      for (let j = n; j > 0; j = from[j]) {
+        const i = from[j], h = Math.min(rowH(i, j), 640);
+        for (let k = i; k < j; k++) {
+          const c = cells[k];
+          c.el.style.width = (Math.floor(h * ratioOf(c.d) * 100) / 100 - 0.02) + "px";
+          c.el.style.setProperty("--ar", ratioOf(c.d));
+        }
+      }
+    }
+
     function render() {
-      const shown = list.filter(d => matches(d, active));
-      if (countEl) countEl.textContent = shown.length;
+      // uusin ensin: images.json:iin lisätään aina loppuun
+      const shown = list.filter(d => matches(d, active)).reverse();
       grid.innerHTML = "";
+      cells = [];
       if (!shown.length) {
         grid.innerHTML = `<li class="g-empty">${t("Galleriassa ei ole vielä kuvia.", "There are no images in the gallery yet.")}</li>`;
         return;
@@ -532,31 +579,38 @@
         const [desig, name] = splitTitle(d);
         const dist = distanceInfo(d);
         const cell = document.createElement("li");
-        // vuorotellen leveä ja kapea kortti; yksinäinen viimeinen täyttää rivin
-        const wide = (i % 4 === 0 || i % 4 === 3);
-        cell.className = "g-cell " + (i === shown.length - 1 && shown.length % 2 === 1 ? "full" : wide ? "wide" : "narrow");
+        cell.className = "g-cell";
         cell.innerHTML = `
           <a class="g-card" href="#${esc(d.slug)}">
             <span class="g-media"><img alt="" loading="lazy" decoding="async"><i class="g-glare"></i></span>
             <span class="g-info">
-              <span class="tag">${esc(categoryName(d.category))}${d.isNarrowband && d.category !== "narrowband" ? `<b>${esc(categoryName("narrowband"))}</b>` : ""}</span>
-              <span class="g-title">${desig ? `<span class="desig">${esc(desig)}</span> ` : ""}${esc(name)}</span>
+              <span class="g-title">${desig ? `<span class="desig">${esc(desig)}</span>` : ""}${esc(name)}</span>
               ${dist ? `<span class="g-meta">${esc(dist.short)}</span>` : ""}
             </span>
           </a>`;
         const img = $("img", cell);
         img.alt = displayTitle(d);
-        if (d.focus) img.style.objectPosition = d.focus;
+        if (!d.ratio) img.addEventListener("load", () => {
+          if (!d.ratio && img.naturalWidth) { d.ratio = img.naturalWidth / img.naturalHeight; layoutRows(); }
+        });
         setThumbSrc(img, d.file);
         const card = $(".g-card", cell);
         card.addEventListener("click", (e) => {
           e.preventDefault();
           MZ.openViewer(shown, i, card);
         });
-        addTilt(cell, card, 6);
+        addTilt($(".g-card", cell), $(".g-media", cell), 5, cell);
+        cells.push({ el: cell, d });
         grid.appendChild(cell);
       });
+      layoutRows();
     }
+    let lastW = 0;
+    window.addEventListener("resize", () => {
+      if (Math.abs(grid.clientWidth - lastW) < 1) return;
+      lastW = grid.clientWidth;
+      layoutRows();
+    });
 
     filters.addEventListener("click", (e) => {
       const b = e.target.closest("[data-cat]");
@@ -576,23 +630,119 @@
   function initHomeProject(projects) {
     const box = $("#homeProject");
     if (!box) return;
-    const p = projects.find(x => String(x.status || "").toLowerCase() === "kesken") || projects[0];
-    if (!p) { const sec = box.closest("section"); if (sec) sec.hidden = true; return; }
+    const active = projects.filter(x => String(x.status || "").toLowerCase() === "kesken");
+    if (!active.length) { const sec = box.closest("section"); if (sec) sec.hidden = true; return; }
     function render() {
-      const last = (p.updates || []).slice(-1)[0];
-      box.innerHTML = `
-        <div class="hp-main">
-          <p class="status">${esc(statusName(p.status))}</p>
-          <h3 class="hp-name">${esc(p.name || "")}</h3>
-          ${p.desc ? `<p class="hp-desc">${esc(tr(p.desc))}</p>` : ""}
-          <a class="btn btn-line" href="projektit.html#${esc(projectSlug(p))}">${t("Katso projekti", "See the project")}</a>
-        </div>
-        <div class="hp-side">
-          ${progressHTML(p)}
-          ${last && last.text ? `<blockquote class="hp-note"><time>${esc(last.date || "")}</time><p>${esc(tr(last.text))}</p></blockquote>` : ""}
-        </div>`;
+      box.innerHTML = active.map(p => {
+        const ups = p.updates || [];
+        const last = ups[ups.length - 1];
+        const pic = ups.slice().reverse().find(u => u.image);
+        const ch = progressChannels(p);
+        const done = ch.reduce((a, c) => a + Math.max(0, c.done_min || 0), 0);
+        const goal = ch.reduce((a, c) => a + c.goal_min, 0);
+        const pct = goal ? Math.min(100, done / goal * 100) : 0;
+        return `
+          <a class="hp-item" href="projektit.html#${esc(projectSlug(p))}">
+            ${pic ? `<span class="hp-shot"><img data-file="${esc(pic.image)}" alt="${esc(p.name || "")}" loading="lazy"></span>` : ""}
+            <span class="hp-row">
+              <span class="hp-name">${esc(p.name || "")}</span>
+              ${goal ? `<span class="hp-hours"><b>${formatMinutes(done)}</b> / ${formatMinutes(goal)}</span>` : ""}
+            </span>
+            ${goal ? `<span class="bar"><i style="display:block;width:${pct.toFixed(2)}%"></i></span>` : ""}
+            ${last && last.text ? `<span class="hp-note">${esc(tr(last.text))}</span>` : ""}
+          </a>`;
+      }).join("");
+      $$("img[data-file]", box).forEach(i => setThumbSrc(i, i.dataset.file, () => i.closest(".hp-shot").remove()));
     }
     render();
+    document.addEventListener("langchange", render);
+  }
+
+  /* ------------------------------------------------------------------------
+     Etusivu: Valon matka
+     Kuvat logaritmisella etäisyysasteikolla. Asteikko on oikea (sijainti
+     viivalla = etäisyys), kuvat sen alla tasavälein ja viivat yhdistävät ne.
+     Tarvitsee kuvalta "distance": { "ly" } tai { "km" }; tekstinä annetulle
+     etäisyydelle lisätään "scale_km".
+     ------------------------------------------------------------------------ */
+  const KM_PER_LY = 9.4607e12;
+  function distanceKm(d) {
+    const x = d.distance || {};
+    const ly = num(x.ly), km = num(x.km), sk = num(x.scale_km);
+    // revontulet: tekstinä annettu korkeus 100–300 km, asteikolle keskikohta
+    const aurora = d.category === "revontuli" ? 200 : 0;
+    return ly > 0 ? ly * KM_PER_LY : km > 0 ? km : sk > 0 ? sk : aurora;
+  }
+  function lightTime(km) {
+    const s = km / LIGHT_KM_S, y = km / KM_PER_LY;
+    if (s < 0.001) return t("alle 1 ms", "under 1 ms");
+    if (s < 1) return `${nf(s * 1000, 0)} ms`;
+    if (s < 60) return `${nf(s)} s`;
+    if (s < 3600) return `${Math.round(s / 60)} min`;
+    if (s < 86400) { const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return m ? `${h} h ${m} min` : `${h} h`; }
+    if (y < 1) return `${nf(s / 86400, 0)} ${t("vuorokautta", "days")}`;
+    if (y >= 1e9) return `${nf(y / 1e9)} ${t("mrd. vuotta", "billion years")}`;
+    if (y >= 1e6) return `${nf(y / 1e6)} ${t("milj. vuotta", "million years")}`;
+    return `${nf(y, 0)} ${t("vuotta", "years")}`;
+  }
+  function initLightScale(list) {
+    const box = $("#lightScale");
+    if (!box) return;
+    // samasta kohteesta uusin kuva
+    const seen = {};
+    list.forEach(d => { const km = distanceKm(d); if (km) seen[tr(d.title) || d.file] = { d, km }; });
+    const items = Object.values(seen).sort((a, b) => a.km - b.km);
+    if (items.length < 3) { box.closest("section").hidden = true; return; }
+    const TICKS = [
+      [LIGHT_KM_S / 1000, "1 ms", "1 ms"], [LIGHT_KM_S, "1 s", "1 s"], [LIGHT_KM_S * 60, "1 min", "1 min"],
+      [LIGHT_KM_S * 3600, "1 h", "1 h"], [LIGHT_KM_S * 86400, "1 vrk", "1 day"], [KM_PER_LY, "1 vuosi", "1 year"],
+      [KM_PER_LY * 100, "100 v", "100 y"], [KM_PER_LY * 1e4, "10 000 v", "10,000 y"], [KM_PER_LY * 1e6, "1 milj. v", "1M years"],
+      [KM_PER_LY * 1e8, "100 milj. v", "100M years"]
+    ];
+    const lo = Math.floor(Math.log10(items[0].km)), hi = Math.ceil(Math.log10(items[items.length - 1].km) + 0.1);
+
+    function drawAxis() {
+      const svg = $(".lt-axis", box);
+      const W = box.clientWidth, n = items.length, gap = 14, H = 190, Y = 34;
+      if (!W || getComputedStyle(svg).display === "none") return;
+      const X = (km) => (Math.log10(km) - lo) / (hi - lo) * W;
+      const col = (W - gap * (n - 1)) / n;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      svg.innerHTML =
+        `<line class="ax" x1="0" y1="${Y}" x2="${W}" y2="${Y}"/>` +
+        TICKS.filter(k => k[0] >= Math.pow(10, lo) && k[0] <= Math.pow(10, hi)).map(k => {
+          const x = X(k[0]);
+          return `<line class="tick" x1="${x}" y1="${Y - 6}" x2="${x}" y2="${Y}"/><text x="${x}" y="${Y - 14}" text-anchor="${x > W - 50 ? "end" : x < 20 ? "start" : "middle"}">${t(k[1], k[2])}</text>`;
+        }).join("") +
+        items.map((o, i) => {
+          const a = X(o.km), b = i * (col + gap) + col / 2;
+          return `<path class="lead-line" data-i="${i}" d="M${a} ${Y}C${a} ${Y + 85} ${b} ${Y + 55} ${b} ${H - 8}"/>`;
+        }).join("") +
+        items.map((o, i) => `<circle class="pt" data-i="${i}" cx="${X(o.km)}" cy="${Y}" r="3.6"/>`).join("");
+    }
+    function render() {
+      box.innerHTML = `<svg class="lt-axis" aria-hidden="true"></svg>
+        <ol class="lt-items" style="--n:${items.length}">${items.map((o, i) => `
+          <li><button type="button" class="lt-item" data-i="${i}">
+            <img alt="" loading="lazy">
+            <span class="lt-time">${esc(lightTime(o.km))}</span>
+            <span class="lt-name">${esc(splitTitle(o.d)[1])}</span>
+          </button></li>`).join("")}</ol>`;
+      $$(".lt-item", box).forEach(b => {
+        const i = +b.dataset.i, img = $("img", b);
+        if (items[i].d.focus) img.style.objectPosition = items[i].d.focus;
+        setThumbSrc(img, items[i].d.file);
+        const hot = (on) => $$(`.lt-axis [data-i="${i}"]`, box).forEach(e => e.classList.toggle("hot", on));
+        b.addEventListener("mouseenter", () => hot(true));
+        b.addEventListener("mouseleave", () => hot(false));
+        b.addEventListener("focus", () => hot(true));
+        b.addEventListener("blur", () => hot(false));
+        b.addEventListener("click", () => MZ.openViewer(items.map(o => o.d), i, b));
+      });
+      drawAxis();
+    }
+    render();
+    window.addEventListener("resize", drawAxis);
     document.addEventListener("langchange", render);
   }
 
@@ -617,14 +767,14 @@
         if (p.category) facts.push([t("Kategoria", "Category"), categoryName(p.category)]);
         if (p.constellation) facts.push([t("Tähdistö", "Constellation"), tr(p.constellation)]);
         if (p.distance) { const di = distanceInfo(p); if (di) facts.push([di.label, di.short]); }
-        if (ra !== undefined && dec !== undefined) facts.push(["RA / Dec", `${formatRa(ra)}, ${formatDec(dec)}`]);
+        if (ra !== undefined && dec !== undefined) facts.push(["RA / Dec", `${formatRa(ra).replace(/ /g, "\u00a0")}, ${formatDec(dec).replace(/ /g, "\u00a0")}`]);
         if (p.integration) facts.push([t("Integraatio", "Integration"), p.integration]);
         // uusin merkintä ylimpänä; projects.json:iin lisätään aina loppuun
         const log = (p.updates || []).slice().reverse().map(u => `
           <li class="log-item${u.image ? " has-img" : ""}">
             ${u.image ? `<a class="log-img" href="${esc(u.image)}" target="_blank" rel="noopener"><img data-file="${esc(u.image)}" alt="${esc(p.name || "")}" loading="lazy"></a>` : ""}
             <div class="log-body">
-              ${u.date ? `<time>${esc(u.date)}</time>` : ""}
+              ${u.date ? `<time>${esc(formatDate(u.date))}</time>` : ""}
               ${u.text ? `<p>${esc(tr(u.text))}</p>` : ""}
             </div>
           </li>`).join("");
@@ -715,13 +865,13 @@
       cell.className = "sw-cell";
       const st = STATUS[String(it.status || "").toLowerCase()];
       const status = st ? st[lang === "en" ? 1 : 0] : tr(it.status);
-      const meta = [tr(it.platform), it.version ? t("versio ", "version ") + it.version : ""].filter(Boolean);
+      const meta = [it.version ? t("versio ", "version ") + it.version : ""].filter(Boolean);
       const features = (Array.isArray(it.features) ? it.features : []).map(f => `<li>${esc(tr(f))}</li>`).join("");
       const tag = it.link ? "a" : "div";
       // oma sivu (esim. infinite-studio.html) aukeaa samaan välilehteen, ulkoiset linkit uuteen
       const ext = /^https?:\/\//i.test(String(it.link || ""));
       cell.innerHTML = `
-        <${tag} class="sw-card"${it.link ? ` href="${esc(it.link)}"${ext ? ` target="_blank" rel="noopener"` : ""}` : ""}>
+        <${tag} class="sw-card${it.image ? " has-shot" : ""}"${it.link ? ` href="${esc(it.link)}"${ext ? ` target="_blank" rel="noopener"` : ""}` : ""}>
           ${it.image ? `<span class="sw-shot"><img alt="" loading="lazy"></span>` : ""}
           <span class="sw-body">
             ${status ? `<span class="status">${esc(status)}</span>` : ""}
@@ -733,7 +883,7 @@
           </span>
         </${tag}>`;
       const img = $(".sw-shot img", cell);
-      if (img) { img.alt = tr(it.name); img.onerror = () => img.closest(".sw-shot").remove(); img.src = it.image; }
+      if (img) { img.alt = tr(it.name); img.onerror = () => { $(".sw-card", cell).classList.remove("has-shot"); img.closest(".sw-shot").remove(); }; img.src = it.image; }
       addTilt(cell, $(".sw-card", cell), 4);
       return cell;
     }
@@ -773,8 +923,8 @@
           }).join("")}
         </div>
         ${p.intro ? `<p class="sw-intro">${esc(tr(p.intro))}</p>` : ""}
-        ${guide(p)}
-        <ul class="sw-grid"></ul>`;
+        <ul class="sw-grid"></ul>
+        ${guide(p)}`;
       const grid = $(".sw-grid", host);
       shown.forEach(it => grid.appendChild(card(it)));
     }
@@ -849,8 +999,8 @@
 
     article.innerHTML = `
       <header class="process-head">
-        <h2>${esc(item.title || "")}</h2>
-        ${item.desc ? `<p>${esc(item.desc)}</p>` : ""}
+        <h2>${esc(tr(item.title))}</h2>
+        ${item.desc ? `<p>${esc(tr(item.desc))}</p>` : ""}
       </header>
       <div class="compare">
         <img class="compare-after" alt="" draggable="false">
@@ -867,7 +1017,7 @@
         <button class="step-chip${i === 0 ? " active" : ""}" type="button" data-i="${i}">
           ${t.start
             ? `<span data-fi="Alku → valmis" data-en="Start → finished">Alku → valmis</span>`
-            : `<b>${t.to + 1}</b> ${esc(steps[t.to].label || "")}`}
+            : `<b>${t.to + 1}</b> ${esc(tr(steps[t.to].label))}`}
         </button>`).join("")}</div>` : ""}
       <p class="process-step-text"></p>`;
 
@@ -897,11 +1047,11 @@
       const a = steps[from], b = steps[to];
       setLargeSrc(beforeImg, a.image);
       setLargeSrc(afterImg, b.image);
-      tagBefore.textContent = a.label || "";
-      tagAfter.textContent = b.label || "";
+      tagBefore.textContent = tr(a.label);
+      tagAfter.textContent = tr(b.label);
       tagBefore.hidden = !a.label;
       tagAfter.hidden = !b.label;
-      stepText.textContent = b.text || "";
+      stepText.textContent = tr(b.text);
       stepText.hidden = !b.text;
     }
     show(0, steps.length - 1);
@@ -963,7 +1113,9 @@
         const valid = (Array.isArray(items) ? items : [])
           .filter(it => it && Array.isArray(it.steps) && it.steps.filter(s => s && s.image).length >= 2);
         if (!valid.length) { empty(); return; }
-        valid.forEach(it => host.appendChild(buildCompare(it)));
+        const draw = () => { host.innerHTML = ""; valid.forEach(it => host.appendChild(buildCompare(it))); };
+        draw();
+        document.addEventListener("langchange", draw);
       })
       .catch(empty);
   }
@@ -1704,19 +1856,66 @@
   /* ------------------------------------------------------------------------
      Käynnistys
      ------------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------------
+     Blogi (blog.json). Uusin päiväys ylimpänä, järjestys tiedostossa on vapaa.
+     ------------------------------------------------------------------------ */
+  function initBlog() {
+    const box = $("#blog");
+    if (!box) return;
+    const when = (v) => {
+      const m = String(v || "").match(/^(\d{1,2})[.-](\d{1,2})[.-](\d{4})$/);
+      return m ? new Date(Date.UTC(+m[3], +m[2] - 1, +m[1])) : null;
+    };
+    const longDate = (v) => {
+      const d = when(v);
+      return d ? d.toLocaleDateString(lang === "en" ? "en-GB" : "fi-FI", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : String(v || "");
+    };
+    const iso = (v) => { const d = when(v); return d ? d.toISOString().slice(0, 10) : ""; };
+    const message = (html) => { box.innerHTML = `<div class="empty-card">${html}</div>`; };
+
+    fetch("blog.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(raw => {
+      const posts = raw.map((p, i) => ({ ...p, i, anchor: String(p.id || `kirjoitus-${i + 1}`) }))
+        .sort((a, b) => (when(b.date) || 0) - (when(a.date) || 0) || b.i - a.i);
+      const render = () => {
+        if (!posts.length) { message(`<p>${t("Ei vielä kirjoituksia.", "No posts yet.")}</p>`); return; }
+        box.innerHTML = posts.map(p => {
+          const text = tr(p.text).split(/\n\s*\n/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join("");
+          const cap = tr(p.caption);
+          return `
+          <article class="post" id="${esc(p.anchor)}">
+            <time datetime="${iso(p.date)}">${esc(longDate(p.date))}</time>
+            <div>
+              <h2><a href="#${esc(p.anchor)}">${esc(tr(p.title))}</a></h2>
+              <div class="post-text">${text}</div>
+              ${p.image ? `<figure><a href="${esc(p.image)}"><img src="${esc(p.image)}" alt="${esc(cap || tr(p.title))}" loading="lazy" decoding="async"></a>${cap ? `<figcaption>${esc(cap)}</figcaption>` : ""}</figure>` : ""}
+              ${p.link ? `<a class="btn btn-line" href="${esc(p.link.href)}">${esc(tr(p.link.text))}</a>` : ""}
+            </div>
+          </article>`;
+        }).join("");
+      };
+      render();
+      document.addEventListener("langchange", render);
+      const target = posts.find(p => `#${p.anchor}` === decodeURIComponent(location.hash));
+      if (target) document.getElementById(target.anchor).scrollIntoView();
+    }).catch(() => message(`<p>${t("Kirjoituksia ei saatu ladattua. Tarkista blog.json.", "The posts could not be loaded.")}</p>`));
+  }
+
   function start() {
     setLang(lang, true);
     initChrome();
     initStars();
     initProcessing();
     initSoftware();
+    initBlog();
 
-    Promise.all([loadImages(), loadProjects()]).then(([images, projects]) => {
+    Promise.all([loadImages(), loadProjects(), loadRatios()]).then(([images, projects, ratios]) => {
+      images.forEach(d => { d.ratio = num(ratios[d.file.split("/").pop()]); });
       allProjects = projects;
       hashList = images;
       initHero(images);
       initPageBanner(images);
       initGallery(images);
+      initLightScale(images);
       initHomeProject(projects);
       initProjects(projects);
       if (MZ.initSkyMap) MZ.initSkyMap(images, projects);

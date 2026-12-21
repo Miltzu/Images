@@ -19,9 +19,12 @@
       .map((p, k) => ({ p, k, ra: num(p.ra), dec: num(p.dec), slug: projectSlug(p) }))
       .filter(o => o.ra !== undefined && o.dec !== undefined);
 
+    // samasta kohteesta (sama nimi ja paikka) näytetään vain uusin kuva
     const items = list
       .map((d, i) => ({ d, i }))
-      .filter(o => o.d.ra !== undefined && o.d.dec !== undefined);
+      .filter(o => o.d.ra !== undefined && o.d.dec !== undefined)
+      .filter((o, k, all) => !all.some((q, m) => m > k && displayTitle(q.d) === displayTitle(o.d)
+        && Math.abs(q.d.ra - o.d.ra) < 0.1 && Math.abs(q.d.dec - o.d.dec) < 0.1));
     section.hidden = false;
 
     const wrap = document.getElementById("skyMapWrap");
@@ -107,29 +110,51 @@
       return t.split(/\s+[-–—]\s+/)[0];
     };
 
+    // Nimien paikat: jos nimi osuisi toisen päälle, se siirretään pisteen
+    // vasemmalle puolelle tai hieman ylemmäs/alemmas
+    const narrow = window.innerWidth <= 720;
+    const fs = narrow ? 27 : 16, placed = [];
+    const marks = items.map(o => project(o.d.ra, o.d.dec)).concat(projItems.map(o => project(o.ra, o.dec)));
+    function placeLabel(x, y, text) {
+      const w = text.length * fs * 0.6;
+      const tries = [];
+      [0, -fs * 1.05, fs * 1.05, -fs * 1.9, fs * 1.9].forEach(dy => (x > 820 ? [-1, 1] : [1, -1]).forEach(side => tries.push([side, dy])));
+      let pick = tries[0];
+      for (const [side, dy] of tries) {
+        const x0 = side > 0 ? x + 14 : x - 14 - w, y0 = y + dy - fs / 2;
+        const hit = placed.some(b => x0 < b[2] && x0 + w > b[0] && y0 < b[3] && y0 + fs > b[1])
+          || marks.some(m => Math.hypot(m[0] - x, m[1] - y) > 1 && m[0] > x0 - 9 && m[0] < x0 + w + 9 && m[1] > y0 - 9 && m[1] < y0 + fs + 9);
+        if (!hit && x0 > 0 && x0 + w < 1000) { pick = [side, dy]; break; }
+      }
+      const [side, dy] = pick;
+      const x0 = side > 0 ? x + 14 : x - 14 - w, y0 = y + dy - fs / 2;
+      placed.push([x0, y0, x0 + w, y0 + fs]);
+      return `x="${side * 14}" y="${(dy + 5).toFixed(1)}" text-anchor="${side > 0 ? "start" : "end"}"`;
+    }
+
     const points = items.map(({ d, i }) => {
       const [x, y] = project(d.ra, d.dec);
-      const right = x > 820;
+      const pos = placeLabel(x, y, shortName(d));
       return `
         <g class="sm-point" data-i="${i}" tabindex="0" role="button" aria-label="${esc(displayTitle(d))}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
           <circle class="sm-hit" r="30"></circle>
           <circle class="sm-glow" r="14"></circle>
           <circle class="sm-ring" r="7"></circle>
           <circle class="sm-dot" r="3"></circle>
-          <text class="sm-name" x="${right ? -14 : 14}" y="5" text-anchor="${right ? "end" : "start"}">${esc(shortName(d))}</text>
+          <text class="sm-name" ${pos}>${esc(shortName(d))}</text>
         </g>`;
     }).join("");
 
     const projPoints = projItems.map(({ p, k, ra, dec }) => {
       const [x, y] = project(ra, dec);
-      const right = x > 820;
+      const pos = placeLabel(x, y, p.name || "");
       return `
         <g class="sm-point sm-project" data-p="${k}" tabindex="0" role="link" aria-label="${esc(p.name || "")}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
           <circle class="sm-hit" r="30"></circle>
           <circle class="sm-glow" r="14"></circle>
           <circle class="sm-ring" r="7"></circle>
           <circle class="sm-dot" r="3"></circle>
-          <text class="sm-name" x="${right ? -14 : 14}" y="5" text-anchor="${right ? "end" : "start"}">${esc(p.name || "")}</text>
+          <text class="sm-name" ${pos}>${esc(p.name || "")}</text>
         </g>`;
     }).join("");
 
@@ -758,7 +783,7 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       if (layers.cons) {
-        ctx.font = "500 11px \"Archivo Variable\", system-ui, sans-serif";
+        ctx.font = "500 11px \"Mona Sans Variable\", system-ui, sans-serif";
         ctx.fillStyle = `rgba(130,180,230,${0.62 * starDim})`;
         sky.cons.forEach((c, i) => {
           const need = c[4] === 1 ? 3.4 : c[4] === 2 ? 6 : 9;
@@ -767,7 +792,7 @@
           ctx.fillText((en ? c[3] : c[2]).toUpperCase(), out[0], out[1]);
         });
       }
-      ctx.font = "400 11px \"Archivo Variable\", system-ui, sans-serif";
+      ctx.font = "400 11px \"Mona Sans Variable\", system-ui, sans-serif";
       ctx.textAlign = "left";
       ctx.fillStyle = `rgba(232,238,244,${0.7 * starDim})`;
       sky.names.forEach((s, i) => {
@@ -794,7 +819,7 @@
           ctx.fillStyle = pl.c;
           ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
           ctx.globalAlpha = 1;
-          ctx.font = "500 11px \"Archivo Variable\", system-ui, sans-serif";
+          ctx.font = "500 11px \"Mona Sans Variable\", system-ui, sans-serif";
           ctx.textAlign = "left";
           ctx.fillStyle = pl.c;
           ctx.fillText(en ? pl.en : pl.fi, x + r + 5, y + r + 7);
@@ -808,8 +833,25 @@
 
       // kuvatut kohteet
       hits = [];
-      ctx.font = "600 13px \"Archivo Variable\", system-ui, sans-serif";
-      // projektikohteet: oranssi katkoviivarengas
+      ctx.font = "600 13px \"Mona Sans Variable\", system-ui, sans-serif";
+      // nimet eivät saa mennä toistensa päälle: kokeillaan toista puolta ja ylemmäs/alemmas
+      const taken = [];
+      const spots = [];
+      projItems.forEach(o => { if (projRaDec(o.ra, o.dec) && out[3] >= 0) spots.push([out[0], out[1]]); });
+      items.forEach(o => { if (projRaDec(o.d.ra, o.d.dec) && out[3] >= 0) spots.push([out[0], out[1]]); });
+      const labelSpot = (x, y, text) => {
+        const w = ctx.measureText(text).width;
+        const box = (side, dy) => { const x0 = side > 0 ? x + 14 : x - 14 - w; return [x0, y + dy - 8, x0 + w, y + dy + 8]; };
+        const free = (b) => b[0] > 4 && b[2] < W - 4
+          && !taken.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])
+          && !spots.some(m => Math.hypot(m[0] - x, m[1] - y) > 1 && m[0] > b[0] - 8 && m[0] < b[2] + 8 && m[1] > b[1] - 6 && m[1] < b[3] + 6);
+        let pick = null;
+        for (const dy of [0, 14, -14, 26, -26]) for (const side of [1, -1]) if (!pick && free(box(side, dy))) pick = [side, dy];
+        if (!pick) pick = [x + 14 + w > W - 6 ? -1 : 1, 0];
+        taken.push(box(pick[0], pick[1]));
+        return pick;
+      };
+      // projektikohteet: turkoosi katkoviivarengas
       projItems.forEach(o => {
         if (!projRaDec(o.ra, o.dec) || out[3] < 0) return;
         const x = out[0], y = out[1];
@@ -820,13 +862,14 @@
         ctx.lineWidth = 1.6; ctx.strokeStyle = "#57d0e0";
         ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.stroke();
         ctx.setLineDash([]);
-        const right = x + 14 + ctx.measureText(o.p.name || "").width > W - 6;
+        const [side, dy] = labelSpot(x, y, o.p.name || "");
+        const right = side < 0;
         ctx.textAlign = right ? "right" : "left";
         ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(0,0,0,0.85)";
         const lx = x + (right ? -14 : 14);
-        ctx.strokeText(o.p.name || "", lx, y + 1);
+        ctx.strokeText(o.p.name || "", lx, y + dy + 1);
         ctx.fillStyle = "#57d0e0";
-        ctx.fillText(o.p.name || "", lx, y + 1);
+        ctx.fillText(o.p.name || "", lx, y + dy + 1);
         hits.push({ x, y, kind: "project", k: o.k });
       });
       items.forEach(({ d: item, i }) => {
@@ -835,21 +878,22 @@
         const hot = cardRef && cardRef.kind === "image" && cardRef.i === i;
         ctx.beginPath();
         ctx.arc(x, y, hot ? 16 : 12, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(245,185,74,0.16)";
+        ctx.fillStyle = "rgba(236,180,82,0.16)";
         ctx.fill();
         ctx.lineWidth = 1.6;
-        ctx.strokeStyle = "#f5b94a";
+        ctx.strokeStyle = "#ecb452";
         ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.stroke();
         const label = displayTitle(item).split(/\s+[-–—]\s+/)[0];
-        const flip = x + 14 + ctx.measureText(label).width > W - 6;
+        const [side, dy] = labelSpot(x, y, label);
+        const flip = side < 0;
         ctx.textAlign = flip ? "right" : "left";
         ctx.lineWidth = 4;
         ctx.lineJoin = "round";
         ctx.strokeStyle = "rgba(0,0,0,0.85)";
         const lx = x + (flip ? -14 : 14);
-        ctx.strokeText(label, lx, y + 1);
-        ctx.fillStyle = hot ? "#f5b94a" : "#e8eef4";
-        ctx.fillText(label, lx, y + 1);
+        ctx.strokeText(label, lx, y + dy + 1);
+        ctx.fillStyle = hot ? "#ecb452" : "#e8eef4";
+        ctx.fillText(label, lx, y + dy + 1);
         hits.push({ x, y, kind: "image", i });
       });
 
@@ -902,20 +946,20 @@
         ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
-      ctx.font = "500 11px \"Archivo Variable\", system-ui, sans-serif";
+      ctx.font = "500 11px \"Mona Sans Variable\", system-ui, sans-serif";
       ctx.textAlign = "left";
       ctx.fillStyle = color;
       ctx.fillText(label, x + r + 6, y - r - 2);
     }
 
     function drawHorizon(circ, en) {
-      ctx.strokeStyle = "rgba(245,185,74,0.35)";
+      ctx.strokeStyle = "rgba(236,180,82,0.35)";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.arc(circ[0], circ[1], circ[2], 0, Math.PI * 2);
       ctx.stroke();
       const names = en ? ["N", "E", "S", "W"] : ["P", "I", "E", "L"];
-      ctx.font = "600 13px \"Archivo Variable\", system-ui, sans-serif";
+      ctx.font = "600 13px \"Mona Sans Variable\", system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       [0, 90, 180, 270].forEach((az, k) => {
@@ -927,7 +971,7 @@
         const len = Math.hypot(dx, dy) || 1;
         const x = p[0] + dx / len * 14, y = p[1] + dy / len * 14;
         if (x < 8 || y < 8 || x > W - 8 || y > H - 8) return;
-        ctx.fillStyle = k === 0 ? "#f5b94a" : "rgba(232,238,244,0.75)";
+        ctx.fillStyle = k === 0 ? "#ecb452" : "rgba(232,238,244,0.75)";
         ctx.fillText(names[k], x, y);
       });
     }

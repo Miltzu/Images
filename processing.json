@@ -1,1 +1,45 @@
-[]
+[
+  {
+    "title": {
+      "fi": "Horsehead, 10 minuuttia valotusta",
+      "en": "Horsehead, 10 minutes of exposure"
+    },
+    "desc": {
+      "fi": "Kahden 300 sekunnin Ha-ruudun pino ennen ja jälkeen oman NeuroNoise-kohinanpoiston. Rajaus 1:1, sama venytys molemmille.",
+      "en": "A stack of two 300-second Ha frames before and after my own NeuroNoise denoising. 1:1 crop, same stretch for both."
+    },
+    "steps": [
+      {
+        "label": "2 × 300 s",
+        "image": "images/software/neuronoise-horsehead-ennen.jpg"
+      },
+      {
+        "label": "NeuroNoise",
+        "image": "images/software/neuronoise-horsehead-jalkeen.jpg"
+      }
+    ]
+  },
+  {
+    "title": {
+      "fi": "Himmeät Ha-filamentit",
+      "en": "Faint Ha filaments"
+    },
+    "desc": {
+      "fi": "Kohina pienenee noin 8,5-kertaisesti ja filamentit erottuvat taustasta. Rajaus 1:1, sama venytys, BlurXTerminator ajettu molemmille samoin.",
+      "en": "The noise drops about 8.5-fold and the filaments stand out from the background. 1:1 crop, same stretch, BlurXTerminator run on both in the same way."
+    },
+    "steps": [
+      {
+        "label": {
+          "fi": "Alkuperäinen",
+          "en": "Original"
+        },
+        "image": "images/software/neuronoise-ha-ennen.jpg"
+      },
+      {
+        "label": "NeuroNoise",
+        "image": "images/software/neuronoise-ha-jalkeen.jpg"
+      }
+    ]
+  }
+]

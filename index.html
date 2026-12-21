@@ -1,16 +1,22 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Miltzu Images – astrokuvia</title>
 <meta name="description" content="Miltzun astrokuvia: deep sky -kohteita, planeettoja, Kuu ja revontulia. Kohteiden tarinat, etäisyydet ja kuvaustiedot.">
-<meta name="theme-color" content="#050917">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Miltzu Images">
+<meta property="og:title" content="Miltzu Images – astrokuvia">
+<meta property="og:description" content="Miltzun astrokuvia: deep sky -kohteita, planeettoja, Kuu ja revontulia. Kohteiden tarinat, etäisyydet ja kuvaustiedot.">
+<meta property="og:image" content="https://miltzu.github.io/Images/images/thumbs/kuva5.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#05070d">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=2">
+<link rel="preload" href="assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css?v=12">
 </head>
 <body>
 <div id="stars" aria-hidden="true"></div>
@@ -23,6 +29,7 @@
       <a href="index.html" class="active" aria-current="page" data-fi="Kuvat" data-en="Images">Kuvat</a>
       <a href="taivas.html" data-fi="Taivas" data-en="Sky">Taivas</a>
       <a href="projektit.html" data-fi="Projektit" data-en="Projects">Projektit</a>
+      <a href="blogi.html" data-fi="Blogi" data-en="Blog">Blogi</a>
       <a href="prosessointi.html" data-fi="Prosessointi" data-en="Processing">Prosessointi</a>
       <a href="software.html" data-fi="Software" data-en="Software">Software</a>
       <a href="equipment.html" data-fi="Laitteisto" data-en="Equipment">Laitteisto</a>
@@ -52,11 +59,19 @@
 
   <section id="kuvat" class="sec">
     <header class="sec-head">
-      <h2 class="display"><span data-fi="Kuvat" data-en="Images">Kuvat</span><sup id="galleryCount"></sup></h2>
-      <p class="lead" data-fi="Deep sky -kohteita, planeettoja, Kuu ja revontulia. Avaa kuva, niin näet kohteen tarinan, etäisyyden ja kuvaustiedot." data-en="Deep-sky objects, planets, the Moon and aurora. Open an image for the story of the object, its distance and how it was captured.">Deep sky -kohteita, planeettoja, Kuu ja revontulia. Avaa kuva, niin näet kohteen tarinan, etäisyyden ja kuvaustiedot.</p>
+      <h2 class="display" data-fi="Kuvat" data-en="Images">Kuvat</h2>
     </header>
     <div id="filters" class="chips" role="group" aria-label="Kategoriat"></div>
     <ul id="gallery" class="gallery"></ul>
+  </section>
+
+  <!-- Valon matka: kuvat etäisyysasteikolla (images.json: "distance") -->
+  <section class="sec">
+    <header class="sec-head">
+      <h2 class="display" data-fi="Valon matka" data-en="The journey of light">Valon matka</h2>
+      <p class="lead" data-fi="Mitä kauempana kohde on, sitä vanhempaa valoa kuvassa näkyy. Revontulien valo ehti kameraan heti, Andromedan galaksin valo lähti matkaan ennen kuin nykyihmistä oli olemassa." data-en="The farther away an object is, the older the light in the image. Light from the aurora reached the camera at once; light from the Andromeda Galaxy set out before modern humans existed.">Mitä kauempana kohde on, sitä vanhempaa valoa kuvassa näkyy. Revontulien valo ehti kameraan heti, Andromedan galaksin valo lähti matkaan ennen kuin nykyihmistä oli olemassa.</p>
+    </header>
+    <div id="lightScale" class="lt"></div>
   </section>
 
   <!-- Koko taivaan kartta: kohteet, joilla on ra/dec -->
@@ -85,7 +100,7 @@
   <section class="sec">
     <header class="sec-head">
       <h2 class="display" data-fi="Työn alla" data-en="In progress">Työn alla</h2>
-      <p class="lead" data-fi="Himmeät kohteet vaativat kymmeniä tunteja valotusta. Tässä näkyy, miten pitkällä seuraava kuva on." data-en="Faint objects need tens of hours of exposure. This is how far along the next image is.">Himmeät kohteet vaativat kymmeniä tunteja valotusta. Tässä näkyy, miten pitkällä seuraava kuva on.</p>
+      <p class="lead" data-fi="Himmeät kohteet vaativat kymmeniä tunteja valotusta. Tässä näkyy, miten pitkällä seuraavat kuvat ovat." data-en="Faint objects need tens of hours of exposure. This is how far along the next images are.">Himmeät kohteet vaativat kymmeniä tunteja valotusta. Tässä näkyy, miten pitkällä seuraavat kuvat ovat.</p>
     </header>
     <div id="homeProject" class="hp"></div>
   </section>
@@ -93,12 +108,13 @@
 </main>
 
 <footer class="foot">
-  <p class="foot-mark" aria-hidden="true">Miltzu Images</p>
+  <div class="foot-mark-box" aria-hidden="true"><p class="foot-mark">Miltzu Images</p></div>
   <div class="foot-row">
     <nav aria-label="Alavalikko">
       <a href="index.html" data-fi="Kuvat" data-en="Images">Kuvat</a>
       <a href="taivas.html" data-fi="Taivas" data-en="Sky">Taivas</a>
       <a href="projektit.html" data-fi="Projektit" data-en="Projects">Projektit</a>
+      <a href="blogi.html" data-fi="Blogi" data-en="Blog">Blogi</a>
       <a href="prosessointi.html" data-fi="Prosessointi" data-en="Processing">Prosessointi</a>
       <a href="software.html">Software</a>
       <a href="equipment.html" data-fi="Laitteisto" data-en="Equipment">Laitteisto</a>
@@ -110,7 +126,7 @@
   </div>
 </footer>
 
-<script src="assets/site.js?v=2"></script>
-<script src="assets/sky.js?v=2"></script>
+<script src="assets/site.js?v=12"></script>
+<script src="assets/sky.js?v=12"></script>
 </body>
 </html>

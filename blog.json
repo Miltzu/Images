@@ -1,0 +1,18 @@
+[
+  {
+    "id": "surkeat-kelit",
+    "date": "22.12.2026",
+    "title": {
+      "fi": "Kuukausi surkeita kelejä",
+      "en": "A month of miserable weather"
+    },
+    "text": {
+      "fi": "Kelit ovat olleet nyt noin kuukauden huomattavan surkeat. Uutta dataa en ole saanut sinä aikana yhtään.\n\nProjektit odottavat siis seuraavaa selkeää yötä.",
+      "en": "The weather has been remarkably bad for about a month now. I haven't captured any new data in that time.\n\nSo the projects are waiting for the next clear night."
+    },
+    "link": {
+      "href": "projektit.html",
+      "text": { "fi": "Keskeneräiset projektit", "en": "Projects in progress" }
+    }
+  }
+]

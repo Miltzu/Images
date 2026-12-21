@@ -238,5 +238,118 @@
       "fi": "Ruususumu on suuri emissiosumu Yksisarvisen tähdistössä, noin 5 200 valovuoden päässä. Läpimitaltaan se on noin 130 valovuotta.\n\nSumun keskellä on avoin tähtijoukko NGC 2244. Sen nuorten, kuumien tähtien säteily ja tähtituulet ovat puhaltaneet sumun keskelle onkalon ja saavat ympäröivän kaasun hehkumaan. Kirkasta kaasua vasten erottuvat tummat pölypilvet, joissa syntyy uusia tähtiä.",
       "en": "The Rosette Nebula is a large emission nebula in the constellation Monoceros, about 5,200 light-years away. It is roughly 130 light-years across.\n\nAt its centre is the open cluster NGC 2244. Radiation and stellar winds from its young, hot stars have blown a cavity into the middle of the nebula and make the surrounding gas glow. Dark clouds of dust, where new stars are forming, stand out against the bright gas."
     }
+  },
+  {
+    "file": "images/kuva13.jpg",
+    "title": "IC 405 - Flaming Star Nebula",
+    "category": "deepsky",
+    "distance": {
+      "ly": 1500,
+      "approx": true
+    },
+    "constellation": {
+      "fi": "Ajomies",
+      "en": "Auriga"
+    },
+    "type": {
+      "fi": "Emissio- ja heijastussumu",
+      "en": "Emission and reflection nebula"
+    },
+    "ra": 79.0208,
+    "dec": 34.4636,
+    "about": {
+      "fi": "Liekehtivän tähden sumu on kaasu- ja pölypilvi Ajomiehen tähdistössä, noin 1 500 valovuoden päässä. Läpimitaltaan se on noin viisi valovuotta.\n\nSumun valaisee kuuma sininen tähti AE Aurigae, joka ei ole syntynyt täällä. Se on karkulaistähti, joka sinkoutui Orionin sumun seudulta yli kaksi miljoonaa vuotta sitten ja kulkee nyt sattumalta tämän pilven läpi. Punainen hehku on tähden säteilyn ionisoimaa vetyä, sininen taas pölystä heijastuvaa tähden valoa.",
+      "en": "The Flaming Star Nebula is a cloud of gas and dust in the constellation Auriga, about 1,500 light-years away. It is roughly five light-years across.\n\nIt is lit by the hot blue star AE Aurigae, which was not born here. It is a runaway star, flung out of the Orion Nebula region more than two million years ago, and it just happens to be passing through this cloud. The red glow is hydrogen ionised by the star, while the blue is starlight reflected by dust."
+    },
+    "narrowband": true,
+    "integration": "45min",
+    "telescope": "Newton Quattro 250P",
+    "camera": "QHY268M",
+    "date": "2024"
+  },
+  {
+    "file": "images/kuva12.jpg",
+    "title": "IC 63 - Ghost of Cassiopeia",
+    "category": "deepsky",
+    "distance": {
+      "ly": 550,
+      "approx": true
+    },
+    "constellation": {
+      "fi": "Kassiopeia",
+      "en": "Cassiopeia"
+    },
+    "type": {
+      "fi": "Emissio- ja heijastussumu",
+      "en": "Emission and reflection nebula"
+    },
+    "ra": 14.7529,
+    "dec": 60.8881,
+    "about": {
+      "fi": "Kassiopeian haamu on himmeä sumu noin 550 valovuoden päässä, aivan Kassiopeian W-kuvion keskimmäisen tähden vieressä.\n\nTuo tähti, Gamma Cassiopeiae, muovaa sumua muutaman valovuoden päästä. Sen ultraviolettisäteily saa vedyn hehkumaan punaisena ja kuluttaa pilveä hitaasti pois, ja osa tähden valosta heijastuu sinisenä sumun pölystä. Haamu siis haihtuu vähitellen. Paljain silmin näkyvä kirkas tähti tekee himmeästä sumusta vaikean kuvattavan.",
+      "en": "The Ghost of Cassiopeia is a faint nebula about 550 light-years away, right beside the middle star of Cassiopeia's W.\n\nThat star, Gamma Cassiopeiae, shapes the nebula from a few light-years away. Its ultraviolet radiation makes the hydrogen glow red and slowly erodes the cloud, while some of the starlight is reflected in blue by the dust. The ghost is gradually fading away. The bright naked-eye star makes the faint nebula difficult to photograph."
+    },
+    "narrowband": true,
+    "integration": "8x5min",
+    "telescope": "Newton Quattro 250P",
+    "camera": "QHY268M",
+    "date": "2024"
+  },
+  {
+    "file": "images/kuva11.jpg",
+    "title": "NGC 2174 - Monkey Head Nebula",
+    "category": "deepsky",
+    "distance": {
+      "ly": 6400,
+      "approx": true
+    },
+    "constellation": {
+      "fi": "Orion",
+      "en": "Orion"
+    },
+    "type": {
+      "fi": "Emissiosumu",
+      "en": "Emission nebula"
+    },
+    "ra": 92.425,
+    "dec": 20.5,
+    "about": {
+      "fi": "Apinanpääsumu on tähtien syntyalue Orionin tähdistön pohjoisosassa, noin 6 400 valovuoden päässä. Nimensä se on saanut muodostaan, joka muistuttaa näkyvässä valossa apinan päätä.\n\nSumussa on nuori avoin tähtijoukko NGC 2175. Nuorten, kuumien tähtien säteily saa kaasun hehkumaan ja syö samalla ympäröivää pilveä. Tiheimmät kohdat kestävät pisimpään ja jäävät jäljelle tummina pylväinä, joissa syntyy uusia tähtiä.",
+      "en": "The Monkey Head Nebula is a star-forming region in the northern part of Orion, about 6,400 light-years away. It is named after its shape, which resembles a monkey's head in visible light.\n\nThe nebula contains the young open cluster NGC 2175. Radiation from its young, hot stars makes the gas glow and also eats away at the surrounding cloud. The densest parts last longest and remain as dark pillars where new stars are forming."
+    },
+    "narrowband": true,
+    "integration": "noin 10",
+    "telescope": "Newton Quattro 250P",
+    "camera": "QHY268M",
+    "date": "2024"
+  },
+  {
+    "file": "images/Kuva10.jpg",
+    "title": "NGC 7000 - North America Nebula",
+    "category": "deepsky",
+    "featured": true,
+    "distance": {
+      "ly": 2590,
+      "approx": true
+    },
+    "constellation": {
+      "fi": "Joutsen",
+      "en": "Cygnus"
+    },
+    "type": {
+      "fi": "Emissiosumu",
+      "en": "Emission nebula"
+    },
+    "ra": 314.8213,
+    "dec": 44.5289,
+    "about": {
+      "fi": "Pohjois-Amerikka-sumu on laaja emissiosumu Joutsenen tähdistössä, lähellä kirkasta Denebiä. Se on taivaalla monta kertaa täysikuuta suurempi, mutta niin himmeä, että se näkyy kunnolla vasta kuvissa.\n\nMantereen muoto syntyy, kun tumma pölypilvi peittää osan hehkuvasta vedystä. \"Meksikon\" kohdalla on Joutsenen muuri, noin 20 valovuoden pituinen harjanne, jossa syntyy uusia tähtiä. Sumun etäisyys oli pitkään epävarma, kunnes Gaia-satelliitin mittaukset tarkensivat sen vuonna 2020 noin 2 590 valovuoteen.",
+      "en": "The North America Nebula is a large emission nebula in the constellation Cygnus, close to bright Deneb. It covers several times the area of the full Moon, but it is so faint that it only really shows in photographs.\n\nThe outline of the continent appears where a dark dust cloud hides part of the glowing hydrogen. In \"Mexico\" lies the Cygnus Wall, a ridge about 20 light-years long where new stars are forming. The distance was uncertain for a long time, until measurements by the Gaia satellite in 2020 put it at about 2,590 light-years."
+    },
+    "narrowband": true,
+    "integration": "23",
+    "telescope": "Newton Quattro 250P",
+    "camera": "QHY268M",
+    "date": "2024-2025"
   }
 ]

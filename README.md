@@ -61,14 +61,36 @@ Vain `file` on pakollinen. Tekstikenttä voi olla merkkijono tai
 
 - `category`: `deepsky`, `planeetta`, `kuu`, `aurinko`, `revontuli` tai `widefield`.
   Kapeakaistakuva tunnistetaan suodattimista tai kentällä `"narrowband": true`.
-- `featured`: tämä kuva näkyy etusivulla isona. Ilman sitä näytetään listan viimeinen.
+- `featured`: tämä kuva näkyy etusivulla isona. Jos niitä on monta, viimeinen voittaa.
+  Ilman sitä näytetään listan viimeinen.
   `"focus": "50% 30%"` siirtää ison kuvan rajausta.
-- `distance`: `{ "ly": valovuodet }`, `{ "km": kilometrit }` tai
+- `distance`: `{ "ly": valovuodet }`, `{ "km": kilometrit }` (näistä kuva tulee myös
+  etusivun Valon matka -asteikolle; tekstimuotoiselle lisää `"scale_km"`) tai
   `{ "text": { "fi": "...", "en": "..." } }`. Lisäksi `"approx": true` ja `"note"`.
 - `acquisition`: `exposure` on yhden valotuksen pituus sekunteina. Kokonaisaika lasketaan itse.
 - `project`: projektin nimi tiedostosta `projects.json`; kuvan tietoihin tulee linkki projektiin.
 - `ra`, `dec` (asteina): kohde näkyy taivaskartalla.
 - `fov`, `rotation`, `flipped` (plate solve): kuvan päälle saa koordinaattiruudukon.
+
+## blog.json
+
+Blogi-sivun kirjoitukset. Uusin päiväys näkyy ylimpänä.
+
+```json
+{
+  "id": "surkeat-kelit",
+  "date": "22.12.2026",
+  "title": { "fi": "Otsikko", "en": "Title" },
+  "text": { "fi": "Kappale.\n\nToinen kappale.", "en": "..." },
+  "image": "images/blogi1.jpg",
+  "caption": "Kuvateksti",
+  "link": { "href": "projektit.html", "text": "Linkin teksti" }
+}
+```
+
+- Pakolliset: `date`, `title`, `text`. Tekstin voi antaa myös vain suomeksi: `"text": "..."`.
+- `id` on kirjoituksen oma osoite: `blogi.html#surkeat-kelit`.
+- `\n\n` aloittaa uuden kappaleen.
 
 ## projects.json
 
@@ -115,15 +137,16 @@ ei tehdä gallerian esikatselukuvia.
 
 Tiedoston `assets/site.css` alussa on lohko **OMAT SÄÄDÖT**:
 
-- `--title-top`, `--title-bottom`: isojen otsikoiden liukuväri (sama väri molempiin = yksivärinen)
+- `--title`: isojen otsikoiden väri
+- `--stars`: taustan tähtien kirkkaus (0–1)
 - `--display-stretch`, `--display-weight`, `--display-case`: otsikoiden leveys, paksuus ja isot kirjaimet
 - `--text`, `--mute`: leipätekstin värit
 - `--gold`, `--oxy`: korostusvärit
 - `--font`: fontti
 
-Muutoksen jälkeen nosta HTML-sivujen `site.css?v=2` -numeroa, jotta selaimet hakevat uuden tiedoston.
+Muutoksen jälkeen nosta HTML-sivujen `site.css?v=12` -numeroa, jotta selaimet hakevat uuden tiedoston.
 
 ## Lähteet
 
 Tähtiluettelo ja Linnunradan muoto: d3-celestial (Olaf Frohn, BSD), Hipparcos-aineistoon perustuen.
-Planeettojen paikat: NASA JPL:n likimääräiset rataelementit. Fontti: Archivo (SIL Open Font License).
+Planeettojen paikat: NASA JPL:n likimääräiset rataelementit. Fontit: Mona Sans ja alatunnisteen Archivo (SIL Open Font License).

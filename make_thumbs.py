@@ -84,3 +84,13 @@ for name in list(manifest):
 
 MANIFEST.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 print(f"valmis, käsiteltiin {changed} kuvaa")
+
+# Kuvasuhteet galleriaa varten: { "kuva1.jpg": 1.5 }
+sizes = {}
+for name in sorted(manifest):
+    thumb = SRC / "thumbs" / (Path(name).stem + ".jpg")
+    if thumb.exists():
+        with Image.open(thumb) as im:
+            sizes[name] = round(im.width / im.height, 4)
+(SRC / "thumbs" / "sizes.json").write_text(json.dumps(sizes, indent=2) + "\n", encoding="utf-8")
+print("kuvasuhteet kirjoitettu")
