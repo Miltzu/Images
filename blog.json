@@ -1,5 +1,17 @@
 [
   {
+    "id": "hyvaa-uutta-vuotta-2027",
+    "date": "31.12.2026",
+    "title": {
+      "fi": "Hyvää uutta vuotta 2027!",
+      "en": "Happy New Year 2027!"
+    },
+    "text": {
+      "fi": "Vuoden viimeinen päivitys, ja huonot kelit jatkuvat edelleen. Kuvaukset jäävät siis odottamaan ensi vuotta.\n\nProjektit ja suunnitelmat katsovat jo seuraavaan kauteen, vaikka tämä kausi on vasta puolivälissä. Toivottavasti vuosi 2027 tuo selkeitä öitä ja uusia kuvia!",
+      "en": "This is the last update of the year, and the bad weather is still going on. Imaging will have to wait until next year.\n\nMy projects and plans are already looking ahead to next season, even though this one is only halfway through. Here's hoping 2027 brings clear nights and new images!"
+    }
+  },
+  {
     "id": "surkeat-kelit",
     "date": "22.12.2026",
     "title": {
