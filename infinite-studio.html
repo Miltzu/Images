@@ -62,7 +62,9 @@
                      }
   .is-step.is-now .is-num { opacity: 0.34; }
   .is-step.is-later { --c: #9aa8ff; --c-soft: rgba(154, 168, 255, 0.12); border-style: dashed; }
+  .is-step.is-later h3:last-child { padding-bottom: 0; border-bottom: 0; }
   .is-when { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; line-height: 1.3; font-size: 0.82rem; font-weight: 600; color: var(--c); margin-bottom: 10px;  }
+  .is-step .is-state { margin: 0 0 14px; font-size: 0.95rem; line-height: 1.5; font-weight: 560; color: var(--gold); }
   .is-now .is-when::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--gold);
                              box-shadow: 0 0 0 0 rgba(245, 185, 74, 0.7); animation: is-pulse 2s infinite; }
   @keyframes is-pulse { 70% { box-shadow: 0 0 0 9px rgba(245, 185, 74, 0); } 100% { box-shadow: 0 0 0 0 rgba(245, 185, 74, 0); } }
@@ -234,8 +236,9 @@
         <ol class="is-steps">
           <li class="is-step is-now">
             <span class="is-num" aria-hidden="true">01</span>
-            <span class="is-when">Vaihe 1 · nyt – 2026 loppuun</span>
+            <span class="is-when">Vaihe 1 · käynnissä, jatkuu 2027</span>
             <h3>Kuvauskäyttöön ScopeDomessa</h3>
+            <p class="is-state">Testit oikealla kalustolla ovat vielä tekemättä, joten vaihe jatkuu.</p>
             <ul>
               <li>Ensimmäiset oikeat kuvausyöt etäobservatoriossa pelkällä Infinite Studiolla</li>
               <li>Turvallisuuden varmistus oikeilla laitteilla: STOP, ennakoiva pysäytys ja kupolin seuranta</li>
@@ -245,7 +248,7 @@
           </li>
           <li class="is-step">
             <span class="is-num" aria-hidden="true">02</span>
-            <span class="is-when">Vaihe 2 · alkuvuosi 2027</span>
+            <span class="is-when">Vaihe 2 · kun vaihe 1 on valmis</span>
             <h3>Esittely ja käyttö muillekin</h3>
             <ul>
               <li>Lyhyt demo ja esittely jäsenille</li>
@@ -267,13 +270,9 @@
             </ul>
           </li>
           <li class="is-step is-later">
-            <span class="is-num" aria-hidden="true">→</span>
-            <span class="is-when">Jatkossa · suunnitelma</span>
-            <h3>AZT-8-putken ohjaus</h3>
-            <ul>
-              <li>Tarkoitus on ohjata jossain vaiheessa myös Olympoksen AZT-8-putkea Infinite Studiolla</li>
-              <li>Toteutus ja aikataulu varmistetaan myöhemmin</li>
-            </ul>
+            <span class="is-num" aria-hidden="true">04</span>
+            <span class="is-when">Vaihe 4</span>
+            <h3>Tulossa</h3>
           </li>
         </ol>
         <p class="is-note">Suunnitelmat ja aikataulut voivat vielä muuttua.</p>
@@ -284,8 +283,9 @@
         <ol class="is-steps">
           <li class="is-step is-now">
             <span class="is-num" aria-hidden="true">01</span>
-            <span class="is-when">Stage 1 · now – end of 2026</span>
+            <span class="is-when">Stage 1 · in progress, into 2027</span>
             <h3>Imaging in the ScopeDome</h3>
+            <p class="is-state">Tests with the real equipment are still to be done, so this stage continues.</p>
             <ul>
               <li>The first real imaging nights at the remote observatory with Infinite Studio alone</li>
               <li>Safety verified with the real equipment: STOP, predictive stop and dome following</li>
@@ -295,7 +295,7 @@
           </li>
           <li class="is-step">
             <span class="is-num" aria-hidden="true">02</span>
-            <span class="is-when">Stage 2 · early 2027</span>
+            <span class="is-when">Stage 2 · once stage 1 is done</span>
             <h3>Demo and use by others</h3>
             <ul>
               <li>A short demo and presentation for members</li>
@@ -317,13 +317,9 @@
             </ul>
           </li>
           <li class="is-step is-later">
-            <span class="is-num" aria-hidden="true">→</span>
-            <span class="is-when">Later · planned</span>
-            <h3>Controlling the AZT-8</h3>
-            <ul>
-              <li>The aim is to control Olympos' AZT-8 telescope with Infinite Studio at some point</li>
-              <li>The implementation and timetable will be confirmed later</li>
-            </ul>
+            <span class="is-num" aria-hidden="true">04</span>
+            <span class="is-when">Stage 4</span>
+            <h3>Coming soon</h3>
           </li>
         </ol>
         <p class="is-note">Plans and timetables may still change.</p>
