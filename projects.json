@@ -1,15 +1,29 @@
 [
   {
-    "name": "PN G75.5+1.7",
+    "id": "pn-g75-5-1-7",
+    "name": {
+      "fi": "Saippuakuplasumu (PN G75.5+1.7)",
+      "en": "Soap Bubble Nebula (PN G75.5+1.7)"
+    },
     "status": "kesken",
     "category": "deepsky",
+    "constellation": {
+      "fi": "Joutsen",
+      "en": "Cygnus"
+    },
     "ra": 303.8425,
     "dec": 38.0494,
-    "desc": "Erittäin himmeä planetaarinen sumu.",
+    "desc": {
+      "fi": "Saippuakuplasumu on lähes täydellisen pyöreä planetaarinen sumu Joutsenessa, lähellä Sirppisumua (NGC 6888). Kupla on kaasua, jonka Auringon kaltainen tähti on puhaltanut ympärilleen elämänsä lopussa. Sumu on niin himmeä ja niin hyvin muun kaasun seassa, että sen löysi vasta vuonna 2008 tähtiharrastaja Dave Jurasevich. Taivaalla sen läpimitta on vain noin seitsemäsosa täysikuusta, joten se vaatii pitkän polttovälin ja paljon valotusta.",
+      "en": "The Soap Bubble Nebula is an almost perfectly round planetary nebula in Cygnus, close to the Crescent Nebula (NGC 6888). The bubble is gas that a Sun-like star has blown off at the end of its life. It is so faint, and so well hidden among other gas, that it was not discovered until 2008, by amateur astronomer Dave Jurasevich. It spans only about a seventh of the full Moon's width on the sky, so it needs a long focal length and a lot of exposure."
+    },
     "updates": [
       {
         "date": "1-10-2026",
-        "text": "Ensimmäiset valotukset tästä erittäin himmeästä planetaarisesta sumusta otettu. Vain 3 valotusta ennen kuin pilvet tuli häiritsemään.",
+        "text": {
+          "fi": "Ensimmäiset valotukset otettu. Vain kolme valotusta ehti valmistua ennen kuin pilvet tulivat häiritsemään.",
+          "en": "First exposures taken. Only three were finished before clouds moved in."
+        },
         "image": "images/projektikuva1.jpg"
       },
       {
@@ -40,7 +54,11 @@
     ]
   },
   {
-    "name": "Horsehead (B33)",
+    "id": "horsehead-b33",
+    "name": {
+      "fi": "Hevosenpääsumu (B33)",
+      "en": "Horsehead Nebula (B33)"
+    },
     "status": "kesken",
     "category": "deepsky",
     "constellation": {

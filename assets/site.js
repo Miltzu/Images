@@ -865,7 +865,7 @@
       cell.className = "sw-cell";
       const st = STATUS[String(it.status || "").toLowerCase()];
       const status = st ? st[lang === "en" ? 1 : 0] : tr(it.status);
-      const meta = [it.version ? t("versio ", "version ") + it.version : ""].filter(Boolean);
+      const meta = [it.version ? t("versio ", "version ") + tr(it.version) : ""].filter(Boolean);
       const features = (Array.isArray(it.features) ? it.features : []).map(f => `<li>${esc(tr(f))}</li>`).join("");
       const tag = it.link ? "a" : "div";
       // oma sivu (esim. infinite-studio.html) aukeaa samaan välilehteen, ulkoiset linkit uuteen
@@ -1900,6 +1900,39 @@
     }).catch(() => message(`<p>${t("Kirjoituksia ei saatu ladattua. Tarkista blog.json.", "The posts could not be loaded.")}</p>`));
   }
 
+  /* ------------------------------------------------------------------------
+     Kävijälaskuri (Abacus, ei tunnuksia eikä evästeitä).
+     Käynti = sivuille saavutaan muualta. Lisäksi lasketaan sivujen avaukset.
+     Osoite ...?oma=1 jättää tämän laitteen pois laskuista, ?oma=0 palauttaa.
+     ------------------------------------------------------------------------ */
+  function initCounter() {
+    const page = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "");
+    if (location.hostname !== "miltzu.github.io" || navigator.webdriver) return;
+    const own = new URLSearchParams(location.search).get("oma");
+    if (own === "1" || own === "0") {
+      let ok = true;
+      try { localStorage.setItem("omaLaite", own); } catch (e) { ok = false; }
+      history.replaceState(null, "", location.pathname + location.hash);
+      const note = document.createElement("p");
+      note.setAttribute("role", "status");
+      note.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:999;margin:0;padding:12px 20px;border-radius:6px;background:#ecb452;color:#1b1203;font-weight:600;width:max-content;max-width:calc(100vw - 32px)";
+      note.textContent = !ok ? "Selain ei salli tallennusta, joten laitetta ei voi jättää pois." : own === "1" ? "Tämän laitteen käyntejä ei enää lasketa." : "Tämän laitteen käynnit lasketaan taas.";
+      document.body.appendChild(note);
+      setTimeout(() => note.remove(), 6000);
+      return;
+    }
+    try { if (localStorage.getItem("omaLaite") === "1") return; } catch (e) { /* ei tallennustilaa */ }
+    const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    if (nav && nav.type !== "navigate") return; // päivitys ja paluu eivät ole uusia käyntejä
+    const hit = (key) => fetch(`https://abacus.jasoncameron.dev/hit/miltzu-images/${key}`,
+      { mode: "no-cors", keepalive: true, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" }).catch(() => {});
+    hit(`sivu-${page}`);
+    if (!document.referrer.startsWith(location.origin + "/Images")) {
+      hit("kaynnit");
+      hit(`kaynnit-${new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Helsinki" })}`);
+    }
+  }
+
   function start() {
     setLang(lang, true);
     initChrome();
@@ -1907,9 +1940,15 @@
     initProcessing();
     initSoftware();
     initBlog();
+    initCounter();
 
     Promise.all([loadImages(), loadProjects(), loadRatios()]).then(([images, projects, ratios]) => {
       images.forEach(d => { d.ratio = num(ratios[d.file.split("/").pop()]); });
+      // nimi voi olla myös { "fi": "...", "en": "..." }: luetaan aina valitulla kielellä
+      projects.forEach(p => {
+        const name = p.name;
+        if (name && typeof name === "object") Object.defineProperty(p, "name", { get: () => tr(name) });
+      });
       allProjects = projects;
       hashList = images;
       initHero(images);

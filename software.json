@@ -58,6 +58,17 @@
         "fi": "Oma kuvaus- ja ohjausohjelma kotipihalle ja etäobservatoriolle. Ensimmäinen julkinen versio on Olympos ry:n jäsenille.",
         "en": "My own capture and control application for the backyard and the remote observatory. The first public version is for Olympos ry members."
       }
+    },
+    {
+      "id": "verkkotyokalut",
+      "name": {
+        "fi": "Verkkotyökalut",
+        "en": "Web tools"
+      },
+      "intro": {
+        "fi": "Selaimessa toimivat työkalut. Ei asennusta eikä kirjautumista.",
+        "en": "Tools that run in the browser. Nothing to install, no sign-in."
+      }
     }
   ],
   "items": [
@@ -177,7 +188,10 @@
       "status": "testissä",
       "version": "1.x BETA",
       "features": [
-        { "fi": "Taivaskartta horisonttipanoraamoilla, haku ja GoTo kartalta", "en": "Sky map with horizon panoramas, search and GoTo from the map" },
+        {
+          "fi": "Taivaskartta horisonttipanoraamoilla, haku ja GoTo kartalta",
+          "en": "Sky map with horizon panoramas, search and GoTo from the map"
+        },
         {
           "fi": "Plate solve ja GoTo + keskitys",
           "en": "Plate solving and GoTo + centring"
@@ -216,7 +230,10 @@
         "fi": "Varhainen testivaihe",
         "en": "Early testing"
       },
-      "version": "mono v5 / väri v3",
+      "version": {
+        "fi": "mono v5 / väri v3",
+        "en": "mono v5 / colour v3"
+      },
       "features": [
         {
           "fi": "Kapeakaista (Ha, OIII, SII) ja värikamerat",
@@ -236,6 +253,39 @@
       "link_label": {
         "fi": "Lue lisää",
         "en": "Read more"
+      }
+    },
+    {
+      "name": "Kohdemaapallo",
+      "desc": {
+        "fi": "Näkyykö tuore supernova, komeetta, rakettilaukaisu tai auringonpimennys sinun taivaallasi, ja milloin? Realistinen 3D-maapallo, jonka tiedot päivittyvät itsestään kahdesti päivässä.",
+        "en": "Is a fresh supernova, comet, rocket launch or solar eclipse visible in your sky, and when? A realistic 3D globe whose data updates itself twice a day. The page is in Finnish."
+      },
+      "platform": "verkkotyokalut",
+      "status": "julkaistu",
+      "features": [
+        {
+          "fi": "Supernovat, novat, komeetat ja tähdenlentoparvet",
+          "en": "Supernovae, novae, comets and meteor showers"
+        },
+        {
+          "fi": "Rakettilaukaisut ja auringonpimennykset",
+          "en": "Rocket launches and solar eclipses"
+        },
+        {
+          "fi": "Näkyvyysajat ja pilviennuste omalle paikalle",
+          "en": "Visibility times and a cloud forecast for your location"
+        },
+        {
+          "fi": "Kohdenäkymä oman kameran kuvakentällä",
+          "en": "Target view with your own camera's field of view"
+        }
+      ],
+      "image": "images/software/kohdemaapallo.jpg",
+      "link": "https://miltzu.github.io/SkyFromHome/",
+      "link_label": {
+        "fi": "Avaa Kohdemaapallo",
+        "en": "Open Kohdemaapallo"
       }
     }
   ]

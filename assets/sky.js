@@ -221,6 +221,13 @@
     }).join("") + projItems.map(({ p, k }) => `
       <li><button class="sm-chip sm-chip-project" type="button" data-p="${k}"><span class="sm-chip-dot"></span><b>${esc(p.name || "")}</b><span data-fi="Projekti, kesken" data-en="Project, in progress">${isEnglish() ? "Project, in progress" : "Projekti, kesken"}</span></button></li>`).join("");
 
+    // projektien nimet vaihtuvat kielen mukana
+    document.addEventListener("langchange", () => projItems.forEach(({ p, k }) => {
+      const g = svg.querySelector(`.sm-project[data-p="${k}"]`), b = listEl.querySelector(`[data-p="${k}"] b`);
+      if (g) { g.setAttribute("aria-label", p.name || ""); g.querySelector(".sm-name").textContent = p.name || ""; }
+      if (b) b.textContent = p.name || "";
+    }));
+
     const pointEl = (i) => svg.querySelector(`.sm-point[data-i="${i}"]`);
     const highlight = (i, on) => { const g = pointEl(i); if (g) g.classList.toggle("hot", on); };
 
